@@ -85,3 +85,20 @@
  .heroText { width:100%; max-width:420px; margin:0; }
  .hero > .eyebrow { top:95px; left:7%; right:auto; }
 }
+
+
+/* Light theme: soften every visible edge of the hero portrait */
+.site.light .heroPortrait { top:0; bottom:0; height:100%; }
+.site.light .heroGradient {
+ background:
+  linear-gradient(90deg,rgba(239,237,232,0) 0%,rgba(239,237,232,0) 22%,rgba(239,237,232,.28) 39%,rgba(239,237,232,.72) 55%,rgba(239,237,232,.96) 70%,#efede8 82%,#efede8 100%),
+  linear-gradient(180deg,#efede8 0%,rgba(239,237,232,.68) 9%,rgba(239,237,232,0) 25%,rgba(239,237,232,0) 84%,rgba(239,237,232,.45) 95%,#efede8 100%);
+}
+@media(max-width:600px) {
+ .site.light .heroPortrait { top:0; height:100%; }
+ .site.light .heroGradient {
+  background:
+   linear-gradient(90deg,#efede8 0%,rgba(239,237,232,.88) 18%,rgba(239,237,232,.58) 45%,rgba(239,237,232,.16) 100%),
+   linear-gradient(180deg,#efede8 0%,rgba(239,237,232,.28) 15%,rgba(239,237,232,0) 34%,rgba(239,237,232,0) 84%,#efede8 100%);
+ }
+}
