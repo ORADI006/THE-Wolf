@@ -45,3 +45,43 @@
     border-color: rgba(20,20,20,.12);
   }
 }
+
+
+/* Homepage portrait composition and theme-aware gradient */
+.site { --hero-base: #090909; --hero-fade: rgba(9,9,9,.98); --hero-mid: rgba(9,9,9,.78); --hero-clear: rgba(9,9,9,0); }
+.site.light { --hero-base: #efede8; --hero-fade: rgba(239,237,232,.98); --hero-mid: rgba(239,237,232,.78); --hero-clear: rgba(239,237,232,0); }
+.hero {
+  min-height: 760px; height: 100svh; max-height: 1050px;
+  padding: 120px 8% 90px 0; align-items: center; justify-content: flex-end;
+  background: var(--hero-base); isolation: isolate;
+}
+.heroPortrait {
+  position: absolute; z-index: -2; left: 0; bottom: 0;
+  width: 56%; height: calc(100% - 86px); display: flex;
+  align-items: flex-end; justify-content: center; overflow: hidden;
+}
+.heroPortrait img { display:block; width:100%; height:100%; object-fit:cover; object-position:center top; filter:grayscale(1); }
+.heroGradient {
+  position:absolute; z-index:-1; inset:0; pointer-events:none;
+  background: linear-gradient(90deg,var(--hero-clear) 0%,var(--hero-clear) 32%,var(--hero-mid) 53%,var(--hero-fade) 73%,var(--hero-fade) 100%),linear-gradient(0deg,var(--hero-base) 0%,transparent 18%,transparent 82%,var(--hero-base) 100%);
+}
+.hero > .eyebrow { position:absolute; top:112px; right:8%; color:var(--muted); z-index:1; }
+.heroText { width:46%; max-width:590px; margin-left:auto; color:var(--fg); z-index:1; }
+.heroText > p:not(:first-child) { color:var(--muted); }
+.hero .vertical,.hero .heroFoot { color:var(--muted); }
+.site.light .heroPortrait img { filter:grayscale(1) brightness(.92); }
+@media(max-width:850px) {
+ .hero { padding:120px 6% 90px; }
+ .heroPortrait { width:62%; height:calc(100% - 78px); }
+ .heroText { width:50%; }
+ .hero > .eyebrow { right:6%; }
+}
+@media(max-width:600px) {
+ .hero { height:90svh; min-height:690px; padding:0 7% 90px; justify-content:flex-start; align-items:center; }
+ .heroPortrait { width:100%; height:calc(100% - 64px); opacity:.72; }
+ .heroPortrait img { object-position:center top; }
+ .heroGradient { background:linear-gradient(90deg,var(--hero-fade) 0%,var(--hero-mid) 40%,rgba(9,9,9,.25) 100%),linear-gradient(0deg,var(--hero-base) 0%,transparent 24%,transparent 78%,var(--hero-base) 100%); }
+ .site.light .heroGradient { background:linear-gradient(90deg,var(--hero-fade) 0%,var(--hero-mid) 40%,rgba(239,237,232,.2) 100%),linear-gradient(0deg,var(--hero-base) 0%,transparent 24%,transparent 78%,var(--hero-base) 100%); }
+ .heroText { width:100%; max-width:420px; margin:0; }
+ .hero > .eyebrow { top:95px; left:7%; right:auto; }
+}
