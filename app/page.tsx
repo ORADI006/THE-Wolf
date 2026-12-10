@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Moon, Sun, ShoppingBag, Menu, Instagram } from "lucide-react";
+import { ArrowUpRight, Moon, Sun, ShoppingBag, Menu, Instagram, Play, X, Video } from "lucide-react";
 const products = [
   { name:"Oversized Tee", type:"Essentials / 001", price:"$38", image:"photo-1521572163474-6864f9cf17ab" },
   { name:"Shadow Runner", type:"Footwear / 002", price:"$95", image:"photo-1542291026-7eec264c27ff" },
@@ -47,8 +47,8 @@ function extractPhotoPalette(image: HTMLImageElement): PhotoPalette | null {
 }
 
 export default function Home(){
- const [light,setLight]=useState(false); const [bag,setBag]=useState(0); const [menu,setMenu]=useState(false); const [activeOutfit,setActiveOutfit]=useState(0); const [photoPalette,setPhotoPalette]=useState<PhotoPalette|null>(null); const [heroSrc,setHeroSrc]=useState("/media/WhatsApp%20Image%202026-12-10%20at%2012.27.21.jpeg");
- useEffect(()=>{try{const saved=localStorage.getItem("wolf-brand-settings");if(saved){const data=JSON.parse(saved);if(data.heroImage)setHeroSrc(data.heroImage);if(data.palette)setPhotoPalette(data.palette);}}catch{}},[]);
+ const [light,setLight]=useState(false); const [bag,setBag]=useState(0); const [menu,setMenu]=useState(false); const [activeOutfit,setActiveOutfit]=useState(0); const [photoPalette,setPhotoPalette]=useState<PhotoPalette|null>(null); const [heroSrc,setHeroSrc]=useState("/media/WhatsApp%20Image%202026-12-10%20at%2012.27.21.jpeg"); const [videoProduct,setVideoProduct]=useState<(typeof products)[number]|null>(null);
+ useEffect(()=>{try{const saved=localStorage.getItem("wolf-brand-settings");if(saved){const data=JSON.parse(saved);if(data.heroImage)setHeroSrc(data.heroImage);if(data.palette)setPhotoPalette(data.palette);}}catch{}},[]);\n useEffect(()=>{if(!videoProduct)return;const previous=document.body.style.overflow;document.body.style.overflow="hidden";const onKey=(event:KeyboardEvent)=>{if(event.key==="Escape")setVideoProduct(null)};window.addEventListener("keydown",onKey);return()=>{document.body.style.overflow=previous;window.removeEventListener("keydown",onKey)}},[videoProduct]);
  return <main className={light?"site light":"site"} style={photoPalette?({"--photo-bg":photoPalette.background,"--photo-accent":photoPalette.accent} as React.CSSProperties):undefined}>
   <header className="header"><a className="brand" href="#">◈ THE WOLF<span>WEAR YOUR INSTINCT</span></a>
    <button className="menu" onClick={()=>setMenu(!menu)} aria-label="Menu"><Menu size={20}/></button>
@@ -63,7 +63,7 @@ export default function Home(){
    <span className="vertical">BUILT FOR THE FEARLESS</span><div className="heroFoot">LUBUMBASHI · RDC <span>01 — 04</span></div>
   </section>
   <div className="ticker">WALK YOUR WAY ✳ DEFINE YOUR OWN ✳ NO RULES, JUST PRESENCE ✳</div>
-  <section id="collection" className="section"><div className="sectionHead"><div><p className="eyebrow darkText">THE WOLF SELECTION</p><h2>THE NEW<br/><i>STANDARD.</i></h2></div><p>Des pièces fortes. Des lignes épurées.<br/>Une identité qui ne demande pas la permission.</p></div><div className="grid">{products.map((p,i)=><article className="product" key={p.name}><div className="productImage" style={{backgroundImage:`url(https://images.unsplash.com/${p.image}?auto=format&fit=crop&w=900&q=85)`}}><span>0{i+1}</span><button onClick={()=>setBag(bag+1)} aria-label="Ajouter au sac"><ShoppingBag size={18}/></button></div><div className="productInfo"><div><h3>{p.name}</h3><p>{p.type}</p></div><strong>{p.price}</strong></div></article>)}</div></section>
+  <section id="collection" className="section"><div className="sectionHead"><div><p className="eyebrow darkText">THE WOLF SELECTION</p><h2>THE NEW<br/><i>STANDARD.</i></h2></div><p>Des pièces fortes. Des lignes épurées.<br/>Une identité qui ne demande pas la permission.</p></div><div className="grid">{products.map((p,i)=><article className="product" key={p.name}><div className="productImage" style={{backgroundImage:`url(https://images.unsplash.com/${p.image}?auto=format&fit=crop&w=900&q=85)`}}><span>0{i+1}</span><button className="productAdd" onClick={()=>setBag(bag+1)} aria-label="Ajouter au sac"><ShoppingBag size={18}/></button><button className="productVideo" onClick={()=>setVideoProduct(p)} aria-label={`Voir la vidéo de ${p.name}`} title="Voir la vidéo"><Play size={16} fill="currentColor"/></button></div><div className="productInfo"><div><h3>{p.name}</h3><p>{p.type}</p></div><strong>{p.price}</strong></div></article>)}</div></section>
   <section id="story" className="story">
    <div className="storyVisual">
     <div className="storyImage" style={{backgroundImage:`url(${outfits[activeOutfit].image})`}}/><img className="paletteSampler" src={outfits[activeOutfit].image} alt="" crossOrigin="anonymous"/>
@@ -88,5 +88,5 @@ export default function Home(){
   </section>
   <section id="journal" className="journal"><p className="eyebrow darkText">THE STYLE JOURNAL</p><h2>STYLE IS A<br/><i>LANGUAGE.</i></h2><p>Inspiration, conseils et idées de looks pour affirmer ton identité au quotidien.</p><a className="pill darkPill" href="#contact">DÉCOUVRIR NOS CONSEILS <ArrowUpRight size={17}/></a></section>
   <footer id="contact"><a className="brand" href="#">◈ THE WOLF<span>WEAR YOUR INSTINCT</span></a><p>Une identité. Aucune limite.</p><a href="https://instagram.com" aria-label="Instagram"><Instagram/></a><small>© 2026 THE WOLF · LUBUMBASHI, RDC</small></footer>
- </main>
+  {videoProduct&&<div className="videoOverlay" role="dialog" aria-modal="true" aria-label={`Vidéo produit ${videoProduct.name}`} onMouseDown={e=>{if(e.target===e.currentTarget)setVideoProduct(null)}}><div className="videoModal"><button className="videoClose" onClick={()=>setVideoProduct(null)} aria-label="Fermer la fenêtre vidéo"><X size={20}/></button><div className="videoStage"><div className="videoStageIcon"><Video size={30}/></div><span className="videoStageLabel">THE WOLF · PRODUCT FILM</span><p>La vidéo de ce produit sera bientôt disponible.</p><small>Les photos et vidéos seront ajoutées depuis le dashboard admin.</small></div><div className="videoModalInfo"><div><span>THE WOLF SELECTION</span><h2>{videoProduct.name}</h2><p>{videoProduct.type}</p></div><strong>{videoProduct.price}</strong></div></div></div>}\n </main>
 }
