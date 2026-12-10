@@ -501,3 +501,142 @@ body { background:#090909 !important; }
 .site.light .story,
 .site.light .journal,
 .site.light footer {background-color:#090909 !important;color:#f4f2ed !important}
+
+
+/* FINAL OVERRIDE — THE WOLF hero is identical in light and dark mode.
+   Keep the source pixels untouched and dissolve the image edges into the black canvas. */
+.site,
+.site.light {
+  --bg:#090909 !important;
+  --fg:#f4f2ed !important;
+  --muted:#aaa5a5 !important;
+  --line:rgba(255,255,255,.14) !important;
+  --hero-base:#090909 !important;
+  background:#090909 !important;
+  color:#f4f2ed !important;
+}
+html, body { background:#090909 !important; }
+.site .hero,
+.site.light .hero {
+  position:relative !important;
+  isolation:isolate !important;
+  background:#090909 !important;
+}
+.site .heroPortrait,
+.site.light .heroPortrait {
+  position:absolute !important;
+  z-index:0 !important;
+  left:0 !important;
+  right:auto !important;
+  top:auto !important;
+  bottom:0 !important;
+  width:56% !important;
+  height:calc(100% - 86px) !important;
+  opacity:1 !important;
+  overflow:hidden !important;
+  background:transparent !important;
+  border:0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+  transform:none !important;
+  transition:none !important;
+}
+.site .heroPortrait img,
+.site.light .heroPortrait img {
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  object-fit:cover !important;
+  object-position:center top !important;
+  filter:none !important;
+  opacity:1 !important;
+  mix-blend-mode:normal !important;
+  transform:none !important;
+  transition:none !important;
+  animation:none !important;
+  border:0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+  /* A feathered alpha mask removes the rectangular photo boundary itself. */
+  -webkit-mask-image:radial-gradient(ellipse 78% 82% at 43% 48%, #000 48%, rgba(0,0,0,.94) 63%, rgba(0,0,0,.58) 78%, transparent 100%) !important;
+  mask-image:radial-gradient(ellipse 78% 82% at 43% 48%, #000 48%, rgba(0,0,0,.94) 63%, rgba(0,0,0,.58) 78%, transparent 100%) !important;
+}
+.site .heroGradient,
+.site.light .heroGradient {
+  position:absolute !important;
+  z-index:1 !important;
+  inset:0 !important;
+  pointer-events:none !important;
+  background:
+    linear-gradient(90deg,rgba(9,9,9,0) 0%,rgba(9,9,9,0) 25%,rgba(9,9,9,.28) 42%,rgba(9,9,9,.72) 60%,rgba(9,9,9,.96) 78%,#090909 100%),
+    linear-gradient(180deg,#090909 0%,rgba(9,9,9,0) 16%,rgba(9,9,9,0) 78%,#090909 100%) !important;
+  border:0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+}
+.site .heroText,
+.site.light .heroText,
+.site .hero > .eyebrow,
+.site.light .hero > .eyebrow,
+.site .hero .vertical,
+.site.light .hero .vertical,
+.site .hero .heroFoot,
+.site.light .hero .heroFoot {
+  z-index:2 !important;
+  color:#f4f2ed !important;
+}
+.site .heroText > p:not(:first-child),
+.site.light .heroText > p:not(:first-child),
+.site .hero > .eyebrow,
+.site.light .hero > .eyebrow,
+.site .hero .vertical,
+.site.light .hero .vertical,
+.site .hero .heroFoot,
+.site.light .hero .heroFoot { color:#aaa5a5 !important; }
+.site.light .heroPortrait,
+.site.light .heroPortrait img { filter:none !important; }
+.site.light .heroGradient {
+  background:
+    linear-gradient(90deg,rgba(9,9,9,0) 0%,rgba(9,9,9,0) 25%,rgba(9,9,9,.28) 42%,rgba(9,9,9,.72) 60%,rgba(9,9,9,.96) 78%,#090909 100%),
+    linear-gradient(180deg,#090909 0%,rgba(9,9,9,0) 16%,rgba(9,9,9,0) 78%,#090909 100%) !important;
+}
+.site.light .header {
+  background:rgba(18,18,18,.68) !important;
+  border-color:rgba(255,255,255,.20) !important;
+}
+.site.light .brand,
+.site.light .nav a,
+.site.light .actions button { color:#f4f2ed !important; }
+.site.light .ticker,
+.site.light .section,
+.site.light .story,
+.site.light .journal,
+.site.light footer { background-color:#090909 !important; color:#f4f2ed !important; }
+.site.light .storyVisual { background:#171717 !important; }
+@media(max-width:850px) {
+  .site .heroPortrait,
+  .site.light .heroPortrait { width:62% !important; height:calc(100% - 78px) !important; }
+}
+@media(max-width:600px) {
+  .site .heroPortrait,
+  .site.light .heroPortrait {
+    width:100% !important;
+    height:calc(100% - 64px) !important;
+    left:0 !important;
+    top:auto !important;
+    bottom:0 !important;
+    opacity:1 !important;
+  }
+  .site .heroPortrait img,
+  .site.light .heroPortrait img {
+    object-position:center top !important;
+    -webkit-mask-image:radial-gradient(ellipse 88% 84% at 50% 47%, #000 47%, rgba(0,0,0,.92) 64%, rgba(0,0,0,.5) 82%, transparent 100%) !important;
+    mask-image:radial-gradient(ellipse 88% 84% at 50% 47%, #000 47%, rgba(0,0,0,.92) 64%, rgba(0,0,0,.5) 82%, transparent 100%) !important;
+  }
+  .site .heroGradient,
+  .site.light .heroGradient {
+    background:
+      linear-gradient(90deg,rgba(9,9,9,.92) 0%,rgba(9,9,9,.62) 36%,rgba(9,9,9,.12) 100%),
+      linear-gradient(180deg,#090909 0%,rgba(9,9,9,0) 18%,rgba(9,9,9,0) 78%,#090909 100%) !important;
+  }
+}
