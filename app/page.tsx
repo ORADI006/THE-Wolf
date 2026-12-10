@@ -45,9 +45,9 @@ export default function Home(){
     <h2>{outfits[activeOutfit].title}</h2>
     <p className="outfitDescription">{outfits[activeOutfit].description}</p>
     <div className="outfitPieces">
-     {outfits[activeOutfit].pieces.map((piece,i)=><div className="outfitPiece" key={piece.name}>
-      <span className="pieceNumber">0{i+1}</span><div className="pieceText"><strong>{piece.name}</strong><small>{piece.note}</small></div><strong className="piecePrice">{piece.price}</strong>
-     </div>)}
+     {outfits[activeOutfit].pieces.map((piece,i)=><article className="outfitPiece" key={piece.name}>
+      <span className="pieceNumber">0{i+1}</span><div className="pieceText"><strong>{piece.name}</strong><small>{piece.note}</small></div><strong className="piecePrice">{piece.price}</strong><button className="pieceAdd" onClick={()=>setBag(bag+1)} aria-label={`Ajouter ${piece.name} au sac`}>+</button>
+     </article>)}
     </div>
     <div className="outfitTotal"><span>LOOK COMPLET</span><strong>{outfits[activeOutfit].total}</strong></div>
     <div className="outfitDots">{outfits.map((look,i)=><button key={look.title} onClick={()=>setActiveOutfit(i)} className={i===activeOutfit?"active":""} aria-label={`Afficher le look ${i+1}`}/>)}</div>
