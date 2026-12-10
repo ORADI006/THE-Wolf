@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowUpRight, Moon, Sun, ShoppingBag, Menu, Instagram } from "lucide-react";
 const products = [
   { name:"Oversized Tee", type:"Essentials / 001", price:"$38", image:"photo-1521572163474-6864f9cf17ab" },
@@ -47,15 +47,15 @@ function extractPhotoPalette(image: HTMLImageElement): PhotoPalette | null {
 }
 
 export default function Home(){
- const [light,setLight]=useState(false); const [bag,setBag]=useState(0); const [menu,setMenu]=useState(false); const [activeOutfit,setActiveOutfit]=useState(0); const [photoPalette,setPhotoPalette]=useState<PhotoPalette|null>(null);
- return <main className={light?"site light":"site"} style={photoPalette?({"--photo-bg":photoPalette.background,"--photo-accent":photoPalette.accent} as React.CSSProperties):undefined}>
+ const [light,setLight]=useState(false); const [bag,setBag]=useState(0); const [menu,setMenu]=useState(false); const [activeOutfit,setActiveOutfit]=useState(0); const [photoPalette,setPhotoPalette]=useState<PhotoPalette|null>(null); const [heroSrc,setHeroSrc]=useState("/media/WhatsApp%20Image%202026-12-10%20at%2012.27.21.jpeg");\n useEffect(()=>{try{const saved=localStorage.getItem("wolf-brand-settings");if(saved){const data=JSON.parse(saved);if(data.heroImage)setHeroSrc(data.heroImage);if(data.palette)setPhotoPalette(data.palette);}}catch{}},[]);
+ return <main className={light?"site light":"site"} style={photoPalette?({"--photo-bg":photoPalette.background,"--photo-accent":photoPalette.accent,"--bg":photoPalette.background,"--hero-base":photoPalette.background,"--hero-fade":photoPalette.background+"f5","--hero-mid":photoPalette.background+"c7"} as React.CSSProperties):undefined}>
   <header className="header"><a className="brand" href="#">◈ THE WOLF<span>WEAR YOUR INSTINCT</span></a>
    <button className="menu" onClick={()=>setMenu(!menu)} aria-label="Menu"><Menu size={20}/></button>
    <nav className={menu?"nav open":"nav"}><a href="#collection">COLLECTIONS</a><a href="#story">THE STORY</a><a href="#journal">STYLE JOURNAL</a><a href="#contact">CONTACT</a></nav>
    <div className="actions"><button onClick={()=>setLight(!light)} aria-label="Changer le thème">{light?<Moon/>:<Sun/>}</button><button onClick={()=>setBag(bag+1)} className="bag"><ShoppingBag size={17}/> BAG ({bag})</button></div>
   </header>
   <section className="hero">
-   <div className="heroPortrait"><img src="/media/WhatsApp%20Image%202026-12-10%20at%2012.27.21.jpeg" alt="Portrait du mannequin THE WOLF" onLoad={e=>setPhotoPalette(extractPhotoPalette(e.currentTarget))}/></div>
+   <div className="heroPortrait"><img src={heroSrc} alt="Portrait du mannequin THE WOLF" onLoad={e=>{const palette=extractPhotoPalette(e.currentTarget);if(palette)setPhotoPalette(palette)}}/></div>
    <div className="heroGradient"/>
    <div className="eyebrow">INDEPENDENT FASHION HOUSE · EST. 2026</div>
    <div className="heroText"><p>NOT MADE TO FOLLOW.</p><h1>OWN YOUR<br/><i>INSTINCT.</i></h1><p>Le style n'est pas seulement ce que tu portes.<br/>C'est l'énergie que tu apportes dans la pièce.</p><a className="pill" href="#collection">EXPLORER LA COLLECTION <ArrowUpRight size={17}/></a></div>
@@ -65,7 +65,7 @@ export default function Home(){
   <section id="collection" className="section"><div className="sectionHead"><div><p className="eyebrow darkText">THE WOLF SELECTION</p><h2>THE NEW<br/><i>STANDARD.</i></h2></div><p>Des pièces fortes. Des lignes épurées.<br/>Une identité qui ne demande pas la permission.</p></div><div className="grid">{products.map((p,i)=><article className="product" key={p.name}><div className="productImage" style={{backgroundImage:`url(https://images.unsplash.com/${p.image}?auto=format&fit=crop&w=900&q=85)`}}><span>0{i+1}</span><button onClick={()=>setBag(bag+1)} aria-label="Ajouter au sac"><ShoppingBag size={18}/></button></div><div className="productInfo"><div><h3>{p.name}</h3><p>{p.type}</p></div><strong>{p.price}</strong></div></article>)}</div></section>
   <section id="story" className="story">
    <div className="storyVisual">
-    <div className="storyImage" style={{backgroundImage:`url(${outfits[activeOutfit].image})`}}/><img className="paletteSampler" src={outfits[activeOutfit].image} alt="" crossOrigin="anonymous" onLoad={e=>setPhotoPalette(extractPhotoPalette(e.currentTarget))}/>
+    <div className="storyImage" style={{backgroundImage:`url(${outfits[activeOutfit].image})`}}/><img className="paletteSampler" src={outfits[activeOutfit].image} alt="" crossOrigin="anonymous"/>
     <div className="outfitCounter"><span>LOOK 0{activeOutfit+1}</span><span>0{outfits.length}</span></div>
     <div className="outfitControls">
      <button onClick={()=>setActiveOutfit((activeOutfit-1+outfits.length)%outfits.length)} aria-label="Look précédent">←</button>
