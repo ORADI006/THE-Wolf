@@ -14,16 +14,48 @@ const outfits = [
  {title:"AFTER HOURS",description:"Une silhouette plus audacieuse pour sortir du quotidien avec confiance.",image:"https://images.unsplash.com/photo-1506629905607-d9b4b8a9b1f4?auto=format&fit=crop&w=1400&q=90",panel:"#30272b",pieces:[{name:"T-shirt graphique",note:"Coupe boxy · Gris",price:"$32"},{name:"Veste légère",note:"Style bomber · Noir",price:"$68"},{name:"Jean denim",note:"Délavé · Anthracite",price:"$52"},{name:"Sneakers",note:"High-top · Noir",price:"$90"}],total:"$242"},
  {title:"WEEKEND FORM",description:"Un ensemble confortable et soigné pour garder du style sans en faire trop.",image:"https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1400&q=90",panel:"#343536",pieces:[{name:"Polo texturé",note:"Manches courtes · Crème",price:"$38"},{name:"Short premium",note:"Coupe relax · Sable",price:"$36"},{name:"Sneakers basses",note:"Minimal · Blanc",price:"$72"},{name:"Casquette",note:"Coton · Noir",price:"$20"}],total:"$166"}
 ];
+
+type PhotoPalette = { background:string; accent:string; soft:string };
+function extractPhotoPalette(image: HTMLImageElement): PhotoPalette | null {
+ try {
+  const canvas=document.createElement("canvas");
+  canvas.width=48; canvas.height=48;
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});
+  if(!ctx) return null;
+  ctx.drawImage(image,0,0,48,48);
+  const pixels=ctx.getImageData(0,0,48,48).data;
+  const buckets=new Map<string,{r:number;g:number;b:number;count:number;sat:number}>();
+  for(let i=0;i<pixels.length;i+=16){
+   const r=pixels[i],g=pixels[i+1],b=pixels[i+2],a=pixels[i+3];
+   if(a<180) continue;
+   const max=Math.max(r,g,b),min=Math.min(r,g,b),sat=max===0?0:(max-min)/max;
+   if(max>248&&min>235) continue;
+   const key=[r,g,b].map(v=>Math.round(v/32)*32).join("-");
+   const old=buckets.get(key)||{r:0,g:0,b:0,count:0,sat:0};
+   old.r+=r;old.g+=g;old.b+=b;old.count++;old.sat+=sat;buckets.set(key,old);
+  }
+  const ranked=[...buckets.values()].sort((a,b)=>(b.count*(1+b.sat*.35))-(a.count*(1+a.sat*.35)));
+  const chosen=ranked[0]; if(!chosen) return null;
+  let r=Math.round(chosen.r/chosen.count),g=Math.round(chosen.g/chosen.count),b=Math.round(chosen.b/chosen.count);
+  const luminance=(.2126*r+.7152*g+.0722*b)/255;
+  const factor=luminance>.62?.42:.62;
+  r=Math.round(r*factor);g=Math.round(g*factor);b=Math.round(b*factor);
+  const accent=ranked.find(x=>x.sat/x.count>.32)||chosen;
+  const hex=(v:number)=>v.toString(16).padStart(2,"0");
+  return {background:"#"+hex(r)+hex(g)+hex(b),accent:"#"+hex(Math.round(accent.r/accent.count))+hex(Math.round(accent.g/accent.count))+hex(Math.round(accent.b/accent.count)),soft:"rgba(255,255,255,.10)"};
+ } catch { return null; }
+}
+
 export default function Home(){
- const [light,setLight]=useState(false); const [bag,setBag]=useState(0); const [menu,setMenu]=useState(false); const [activeOutfit,setActiveOutfit]=useState(0);
- return <main className={light?"site light":"site"}>
+ const [light,setLight]=useState(false); const [bag,setBag]=useState(0); const [menu,setMenu]=useState(false); const [activeOutfit,setActiveOutfit]=useState(0); const [photoPalette,setPhotoPalette]=useState<PhotoPalette|null>(null);
+ return <main className={light?"site light":"site"} style={photoPalette?({"--photo-bg":photoPalette.background,"--photo-accent":photoPalette.accent} as React.CSSProperties):undefined}>
   <header className="header"><a className="brand" href="#">◈ THE WOLF<span>WEAR YOUR INSTINCT</span></a>
    <button className="menu" onClick={()=>setMenu(!menu)} aria-label="Menu"><Menu size={20}/></button>
    <nav className={menu?"nav open":"nav"}><a href="#collection">COLLECTIONS</a><a href="#story">THE STORY</a><a href="#journal">STYLE JOURNAL</a><a href="#contact">CONTACT</a></nav>
    <div className="actions"><button onClick={()=>setLight(!light)} aria-label="Changer le thème">{light?<Moon/>:<Sun/>}</button><button onClick={()=>setBag(bag+1)} className="bag"><ShoppingBag size={17}/> BAG ({bag})</button></div>
   </header>
   <section className="hero">
-   <div className="heroPortrait"><img src="/media/WhatsApp%20Image%202026-12-10%20at%2012.27.21.jpeg" alt="Portrait du mannequin THE WOLF"/></div>
+   <div className="heroPortrait"><img src="/media/WhatsApp%20Image%202026-12-10%20at%2012.27.21.jpeg" alt="Portrait du mannequin THE WOLF" onLoad={e=>setPhotoPalette(extractPhotoPalette(e.currentTarget))}/></div>
    <div className="heroGradient"/>
    <div className="eyebrow">INDEPENDENT FASHION HOUSE · EST. 2026</div>
    <div className="heroText"><p>NOT MADE TO FOLLOW.</p><h1>OWN YOUR<br/><i>INSTINCT.</i></h1><p>Le style n'est pas seulement ce que tu portes.<br/>C'est l'énergie que tu apportes dans la pièce.</p><a className="pill" href="#collection">EXPLORER LA COLLECTION <ArrowUpRight size={17}/></a></div>
@@ -33,14 +65,14 @@ export default function Home(){
   <section id="collection" className="section"><div className="sectionHead"><div><p className="eyebrow darkText">THE WOLF SELECTION</p><h2>THE NEW<br/><i>STANDARD.</i></h2></div><p>Des pièces fortes. Des lignes épurées.<br/>Une identité qui ne demande pas la permission.</p></div><div className="grid">{products.map((p,i)=><article className="product" key={p.name}><div className="productImage" style={{backgroundImage:`url(https://images.unsplash.com/${p.image}?auto=format&fit=crop&w=900&q=85)`}}><span>0{i+1}</span><button onClick={()=>setBag(bag+1)} aria-label="Ajouter au sac"><ShoppingBag size={18}/></button></div><div className="productInfo"><div><h3>{p.name}</h3><p>{p.type}</p></div><strong>{p.price}</strong></div></article>)}</div></section>
   <section id="story" className="story">
    <div className="storyVisual">
-    <div className="storyImage" style={{backgroundImage:`url(${outfits[activeOutfit].image})`}}/>
+    <div className="storyImage" style={{backgroundImage:`url(${outfits[activeOutfit].image})`}}/><img className="paletteSampler" src={outfits[activeOutfit].image} alt="" crossOrigin="anonymous" onLoad={e=>setPhotoPalette(extractPhotoPalette(e.currentTarget))}/>
     <div className="outfitCounter"><span>LOOK 0{activeOutfit+1}</span><span>0{outfits.length}</span></div>
     <div className="outfitControls">
      <button onClick={()=>setActiveOutfit((activeOutfit-1+outfits.length)%outfits.length)} aria-label="Look précédent">←</button>
      <button onClick={()=>setActiveOutfit((activeOutfit+1)%outfits.length)} aria-label="Look suivant">→</button>
     </div>
    </div>
-   <div className="storyCopy outfitDetails" style={{backgroundColor:outfits[activeOutfit].panel}}>
+   <div className="storyCopy outfitDetails" style={{backgroundColor:photoPalette?.background||outfits[activeOutfit].panel}}>
     <p className="eyebrow">THE WOLF OUTFIT EDIT · LOOK 0{activeOutfit+1}</p>
     <h2>{outfits[activeOutfit].title}</h2>
     <p className="outfitDescription">{outfits[activeOutfit].description}</p>
