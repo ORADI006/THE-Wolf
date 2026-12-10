@@ -310,3 +310,66 @@ body{background:#171617}.site.light{background:#e8e6e5}.hero{background:var(--he
 .adminEmpty{height:380px;border:1px dashed #ffffff25;border-radius:15px;display:grid;place-items:center;text-align:center;padding:25px;color:#888;font-size:12px}
 .adminFoot{max-width:1120px;margin:65px auto 0;padding-top:20px;border-top:1px solid #ffffff20;display:flex;justify-content:space-between;color:#888;font-size:8px;letter-spacing:2px}
 @media(max-width:760px){.adminWorkspace{grid-template-columns:1fr}.adminIntro{margin:60px auto 38px}.adminDrop{height:300px}.adminFoot{gap:15px;flex-direction:column}}
+
+
+/* THE WOLF — homepage stays black in BOTH appearance modes */
+.site,
+.site.light {
+  --bg:#090909;
+  --fg:#f4f2ed;
+  --muted:#aaa5a5;
+  --line:rgba(255,255,255,.15);
+  --hero-base:#090909;
+  --hero-fade:rgba(9,9,9,.98);
+  --hero-mid:rgba(9,9,9,.78);
+  --hero-clear:rgba(9,9,9,0);
+  background:#090909 !important;
+  color:#f4f2ed !important;
+}
+.site.light body {background:#090909}
+.site.light .header {
+  background:rgba(18,18,18,.68);
+  border-color:rgba(255,255,255,.20);
+  box-shadow:0 12px 40px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.site.light .brand,
+.site.light .nav a,
+.site.light .actions button {color:#f4f2ed}
+.site.light .brand span,
+.site.light .hero > .eyebrow,
+.site.light .hero .vertical,
+.site.light .hero .heroFoot {color:#aaa5a5}
+.site.light .hero,
+.site.light .ticker,
+.site.light .section,
+.site.light .story,
+.site.light .journal,
+.site.light footer {
+  background-color:#090909 !important;
+  color:#f4f2ed !important;
+}
+.site.light .heroGradient {
+  background:linear-gradient(90deg,rgba(9,9,9,0) 0%,rgba(9,9,9,0) 28%,rgba(9,9,9,.58) 49%,rgba(9,9,9,.94) 70%,#090909 100%),linear-gradient(0deg,#090909 0%,transparent 17%,transparent 82%,#090909 100%);
+}
+.site.light .heroPortrait img {filter:grayscale(1)}
+.site.light .sectionHead>p,
+.site.light .storyCopy>p:not(.eyebrow),
+.site.light .journal>p:not(.eyebrow),
+.site.light .productInfo p,
+.site.light .productInfo strong,
+.site.light footer p,
+.site.light footer small {color:#aaa5a5}
+.site.light .storyCopy h2,
+.site.light .outfitDetails h2,
+.site.light .pieceText strong,
+.site.light .piecePrice,
+.site.light .outfitTotal strong {color:#f4f2ed}
+.site.light .storyVisual {background:#171717}
+.site.light .journal {text-align:center}
+.site.light .darkPill {border-color:#ffffff88;color:#f4f2ed}
+.site.light .darkPill:hover {background:#f4f2ed;color:#090909}
+.site.light .productImage button {background:#f4f2ed;color:#090909}
+.site.light .nav.open {
+  background:rgba(15,15,15,.94);
+  border-color:rgba(255,255,255,.16);
+}
