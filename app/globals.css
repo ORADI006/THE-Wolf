@@ -256,3 +256,14 @@
  .pieceAdd {position:absolute;right:8px;bottom:9px}
  .outfitPiece .pieceText strong {font-size:10px}
 }
+
+/* THE WOLF — portrait-derived palette: charcoal, graphite, silver and crimson */
+.site{--bg:#171617;--fg:#f2f0ef;--muted:#aaa5a5;--line:rgba(235,230,230,.14);--wolf-rose:#d7193f;--hero-base:#171617;--hero-fade:rgba(23,22,23,.98);--hero-mid:rgba(23,22,23,.78)}
+.site.light{--bg:#e8e6e5;--fg:#242122;--muted:#6d6768;--line:rgba(36,33,34,.14);--hero-base:#e8e6e5;--hero-fade:rgba(232,230,229,.97);--hero-mid:rgba(232,230,229,.78)}
+body{background:#171617}.site.light{background:#e8e6e5}.hero{background:var(--hero-base)}
+.heroPortrait img,.site.light .heroPortrait img{filter:none}
+.heroGradient{background:linear-gradient(90deg,rgba(23,22,23,0) 0%,rgba(23,22,23,0) 28%,rgba(23,22,23,.58) 49%,rgba(23,22,23,.94) 70%,#171617 100%),linear-gradient(0deg,#171617 0%,transparent 17%,transparent 82%,#171617 100%)}
+.site.light .heroGradient{background:linear-gradient(90deg,rgba(232,230,229,0) 0%,rgba(232,230,229,0) 24%,rgba(232,230,229,.45) 43%,rgba(232,230,229,.88) 64%,#e8e6e5 82%,#e8e6e5 100%),linear-gradient(180deg,#e8e6e5 0%,rgba(232,230,229,.55) 10%,transparent 27%,transparent 83%,#e8e6e5 100%)}
+.pieceAdd,.outfitDots button.active{background:var(--wolf-rose);border-color:var(--wolf-rose)}
+.pieceAdd:hover{background:#f02b50;color:#fff}.pill:hover{border-color:var(--wolf-rose)}
+.ticker,.story{background:var(--bg)}.journal{background:#dedbda;color:#242122}
