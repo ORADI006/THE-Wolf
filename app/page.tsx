@@ -47,7 +47,8 @@ function extractPhotoPalette(image: HTMLImageElement): PhotoPalette | null {
 }
 
 export default function Home(){
- const [light,setLight]=useState(false); const [bag,setBag]=useState(0); const [menu,setMenu]=useState(false); const [activeOutfit,setActiveOutfit]=useState(0); const [photoPalette,setPhotoPalette]=useState<PhotoPalette|null>(null); const [heroSrc,setHeroSrc]=useState("/media/WhatsApp%20Image%202026-12-10%20at%2012.27.21.jpeg");\n useEffect(()=>{try{const saved=localStorage.getItem("wolf-brand-settings");if(saved){const data=JSON.parse(saved);if(data.heroImage)setHeroSrc(data.heroImage);if(data.palette)setPhotoPalette(data.palette);}}catch{}},[]);
+ const [light,setLight]=useState(false); const [bag,setBag]=useState(0); const [menu,setMenu]=useState(false); const [activeOutfit,setActiveOutfit]=useState(0); const [photoPalette,setPhotoPalette]=useState<PhotoPalette|null>(null); const [heroSrc,setHeroSrc]=useState("/media/WhatsApp%20Image%202026-12-10%20at%2012.27.21.jpeg");
+ useEffect(()=>{try{const saved=localStorage.getItem("wolf-brand-settings");if(saved){const data=JSON.parse(saved);if(data.heroImage)setHeroSrc(data.heroImage);if(data.palette)setPhotoPalette(data.palette);}}catch{}},[]);
  return <main className={light?"site light":"site"} style={photoPalette?({"--photo-bg":photoPalette.background,"--photo-accent":photoPalette.accent,"--bg":photoPalette.background,"--hero-base":photoPalette.background,"--hero-fade":photoPalette.background+"f5","--hero-mid":photoPalette.background+"c7"} as React.CSSProperties):undefined}>
   <header className="header"><a className="brand" href="#">◈ THE WOLF<span>WEAR YOUR INSTINCT</span></a>
    <button className="menu" onClick={()=>setMenu(!menu)} aria-label="Menu"><Menu size={20}/></button>
