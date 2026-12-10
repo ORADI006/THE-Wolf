@@ -6,9 +6,16 @@ const products = [
   { name:"Shadow Runner", type:"Footwear / 002", price:"$95", image:"photo-1542291026-7eec264c27ff" },
   { name:"Monochrome Layer", type:"Outerwear / 003", price:"$120", image:"photo-1591047139829-d91aecb6caea" },
   { name:"Urban Form", type:"Style / 004", price:"$72", image:"photo-1529139574466-a303027c1d8b" }
+
+];
+const outfits = [
+ {title:"URBAN SHADOW",description:"Un look urbain aux tons neutres, pensé pour une allure nette et affirmée.",image:"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1400&q=90",pieces:[{name:"Chemise oversize",note:"Coupe ample · Noir",price:"$42"},{name:"Pantalon cargo",note:"Coupe droite · Noir",price:"$55"},{name:"Sneakers",note:"Streetwear · Blanc",price:"$85"},{name:"Accessoires",note:"Lunettes & détails",price:"$18"}],total:"$200"},
+ {title:"CLEAN CLASSIC",description:"L'équilibre entre simplicité et élégance. Des essentiels faciles à associer.",image:"https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1400&q=90",pieces:[{name:"Polo premium",note:"Maille fine · Blanc",price:"$35"},{name:"Pantalon ajusté",note:"Coupe slim · Beige",price:"$48"},{name:"Chaussures casual",note:"Cuir · Marron",price:"$78"},{name:"Montre",note:"Accessoire minimal",price:"$30"}],total:"$191"},
+ {title:"AFTER HOURS",description:"Une silhouette plus audacieuse pour sortir du quotidien avec confiance.",image:"https://images.unsplash.com/photo-1506629905607-d9b4b8a9b1f4?auto=format&fit=crop&w=1400&q=90",pieces:[{name:"T-shirt graphique",note:"Coupe boxy · Gris",price:"$32"},{name:"Veste légère",note:"Style bomber · Noir",price:"$68"},{name:"Jean denim",note:"Délavé · Anthracite",price:"$52"},{name:"Sneakers",note:"High-top · Noir",price:"$90"}],total:"$242"},
+ {title:"WEEKEND FORM",description:"Un ensemble confortable et soigné pour garder du style sans en faire trop.",image:"https://images.unsplash.com/photo-152550자?auto=format&fit=crop&w=1400&q=90",pieces:[{name:"Polo texturé",note:"Manches courtes · Crème",price:"$38"},{name:"Short premium",note:"Coupe relax · Sable",price:"$36"},{name:"Sneakers basses",note:"Minimal · Blanc",price:"$72"},{name:"Casquette",note:"Coton · Noir",price:"$20"}],total:"$166"}
 ];
 export default function Home(){
- const [light,setLight]=useState(false); const [bag,setBag]=useState(0); const [menu,setMenu]=useState(false);
+ const [light,setLight]=useState(false); const [bag,setBag]=useState(0); const [menu,setMenu]=useState(false); const [activeOutfit,setActiveOutfit]=useState(0);
  return <main className={light?"site light":"site"}>
   <header className="header"><a className="brand" href="#">◈ THE WOLF<span>WEAR YOUR INSTINCT</span></a>
    <button className="menu" onClick={()=>setMenu(!menu)} aria-label="Menu"><Menu size={20}/></button>
@@ -24,7 +31,28 @@ export default function Home(){
   </section>
   <div className="ticker">WALK YOUR WAY ✳ DEFINE YOUR OWN ✳ NO RULES, JUST PRESENCE ✳</div>
   <section id="collection" className="section"><div className="sectionHead"><div><p className="eyebrow darkText">THE WOLF SELECTION</p><h2>THE NEW<br/><i>STANDARD.</i></h2></div><p>Des pièces fortes. Des lignes épurées.<br/>Une identité qui ne demande pas la permission.</p></div><div className="grid">{products.map((p,i)=><article className="product" key={p.name}><div className="productImage" style={{backgroundImage:`url(https://images.unsplash.com/${p.image}?auto=format&fit=crop&w=900&q=85)`}}><span>0{i+1}</span><button onClick={()=>setBag(bag+1)} aria-label="Ajouter au sac"><ShoppingBag size={18}/></button></div><div className="productInfo"><div><h3>{p.name}</h3><p>{p.type}</p></div><strong>{p.price}</strong></div></article>)}</div></section>
-  <section id="story" className="story"><div className="storyImage"/><div className="storyCopy"><p className="eyebrow">MORE THAN CLOTHING</p><h2>FIND YOUR<br/><i>OWN PACK.</i></h2><p>THE WOLF est une expression de caractère. Une sélection mode pensée pour celles et ceux qui avancent avec confiance, liberté et intention.</p><a href="#contact" className="textLink">NOTRE UNIVERS <ArrowUpRight size={16}/></a></div></section>
+  <section id="story" className="story">
+   <div className="storyVisual">
+    <div className="storyImage" style={{backgroundImage:`url(${outfits[activeOutfit].image})`}}/>
+    <div className="outfitCounter"><span>LOOK 0{activeOutfit+1}</span><span>0{outfits.length}</span></div>
+    <div className="outfitControls">
+     <button onClick={()=>setActiveOutfit((activeOutfit-1+outfits.length)%outfits.length)} aria-label="Look précédent">←</button>
+     <button onClick={()=>setActiveOutfit((activeOutfit+1)%outfits.length)} aria-label="Look suivant">→</button>
+    </div>
+   </div>
+   <div className="storyCopy outfitDetails">
+    <p className="eyebrow">THE WOLF OUTFIT EDIT · LOOK 0{activeOutfit+1}</p>
+    <h2>{outfits[activeOutfit].title}</h2>
+    <p className="outfitDescription">{outfits[activeOutfit].description}</p>
+    <div className="outfitPieces">
+     {outfits[activeOutfit].pieces.map((piece,i)=><div className="outfitPiece" key={piece.name}>
+      <span className="pieceNumber">0{i+1}</span><div className="pieceText"><strong>{piece.name}</strong><small>{piece.note}</small></div><strong className="piecePrice">{piece.price}</strong>
+     </div>)}
+    </div>
+    <div className="outfitTotal"><span>LOOK COMPLET</span><strong>{outfits[activeOutfit].total}</strong></div>
+    <div className="outfitDots">{outfits.map((look,i)=><button key={look.title} onClick={()=>setActiveOutfit(i)} className={i===activeOutfit?"active":""} aria-label={`Afficher le look ${i+1}`}/>)}</div>
+   </div>
+  </section>
   <section id="journal" className="journal"><p className="eyebrow darkText">THE STYLE JOURNAL</p><h2>STYLE IS A<br/><i>LANGUAGE.</i></h2><p>Inspiration, conseils et idées de looks pour affirmer ton identité au quotidien.</p><a className="pill darkPill" href="#contact">DÉCOUVRIR NOS CONSEILS <ArrowUpRight size={17}/></a></section>
   <footer id="contact"><a className="brand" href="#">◈ THE WOLF<span>WEAR YOUR INSTINCT</span></a><p>Une identité. Aucune limite.</p><a href="https://instagram.com" aria-label="Instagram"><Instagram/></a><small>© 2026 THE WOLF · LUBUMBASHI, RDC</small></footer>
  </main>
