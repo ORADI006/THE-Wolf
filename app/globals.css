@@ -267,3 +267,10 @@ body{background:#171617}.site.light{background:#e8e6e5}.hero{background:var(--he
 .pieceAdd,.outfitDots button.active{background:var(--wolf-rose);border-color:var(--wolf-rose)}
 .pieceAdd:hover{background:#f02b50;color:#fff}.pill:hover{border-color:var(--wolf-rose)}
 .ticker,.story{background:var(--bg)}.journal{background:#dedbda;color:#242122}
+
+/* Automatic photo palette sampler: invisible image loads the active look for color analysis */
+.paletteSampler{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-10px;top:-10px}
+.site{--photo-bg:#292627;--photo-accent:#d7193f}
+.storyCopy.outfitDetails{background-color:var(--photo-bg);transition:background-color .65s ease}
+.pieceAdd,.outfitDots button.active{background:var(--photo-accent);border-color:var(--photo-accent)}
+.pill:hover{border-color:var(--photo-accent)}
