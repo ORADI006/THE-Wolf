@@ -640,3 +640,120 @@ html, body { background:#090909 !important; }
       linear-gradient(180deg,#090909 0%,rgba(9,9,9,0) 18%,rgba(9,9,9,0) 78%,#090909 100%) !important;
   }
 }
+
+
+/* COLLECTION — product video trigger and cinematic modal */
+.productImage { overflow:hidden; }
+.productImage .productAdd,
+.productImage .productVideo {
+  position:absolute;
+  bottom:14px;
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  transition:transform .25s ease,background .25s ease,color .25s ease,border-color .25s ease;
+}
+.productImage .productAdd { right:14px; background:#f4f2ed; color:#111; }
+.productImage .productVideo {
+  right:64px;
+  background:rgba(12,12,12,.68);
+  color:#fff;
+  border:1px solid rgba(255,255,255,.58);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+.productImage .productAdd:hover,
+.productImage .productVideo:hover { transform:translateY(-3px) scale(1.06); }
+.productImage .productVideo:hover { background:#f4f2ed; color:#111; border-color:#f4f2ed; }
+.videoOverlay {
+  position:fixed;
+  z-index:1000;
+  inset:0;
+  display:grid;
+  place-items:center;
+  padding:24px;
+  background:rgba(0,0,0,.76);
+  -webkit-backdrop-filter:blur(18px) saturate(65%);
+  backdrop-filter:blur(18px) saturate(65%);
+  animation:videoFadeIn .28s ease both;
+}
+.videoModal {
+  position:relative;
+  width:min(900px,100%);
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:24px;
+  background:linear-gradient(145deg,#202020,#101010 72%);
+  box-shadow:0 35px 110px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);
+  animation:videoModalIn .38s cubic-bezier(.2,.8,.2,1) both;
+}
+.videoClose {
+  position:absolute;
+  z-index:2;
+  top:16px;
+  right:16px;
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(255,255,255,.25);
+  border-radius:50%;
+  background:rgba(0,0,0,.48);
+  color:#fff;
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+.videoClose:hover {background:#fff;color:#111}
+.videoStage {
+  min-height:clamp(260px,52vw,510px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:70px 24px 45px;
+  text-align:center;
+  background:
+    radial-gradient(ellipse at 50% 42%,rgba(215,25,63,.16),transparent 48%),
+    linear-gradient(135deg,#252323,#111 65%,#1a1718);
+  border-bottom:1px solid rgba(255,255,255,.12);
+}
+.videoStageIcon {
+  width:76px;
+  height:76px;
+  display:grid;
+  place-items:center;
+  margin-bottom:24px;
+  border:1px solid rgba(255,255,255,.32);
+  border-radius:50%;
+  color:#fff;
+  background:rgba(255,255,255,.07);
+  box-shadow:0 0 55px rgba(215,25,63,.12);
+}
+.videoStageLabel {font-size:8px;letter-spacing:3px;color:#d7193f}
+.videoStage p {margin:15px 0 8px;color:#f4f2ed;font:600 clamp(17px,2.5vw,24px) Manrope,sans-serif}
+.videoStage small {max-width:390px;color:#aaa;font-size:11px;line-height:1.7}
+.videoModalInfo {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  padding:22px 28px 25px;
+  color:#f4f2ed;
+}
+.videoModalInfo span {font-size:8px;letter-spacing:2px;color:#d7193f}
+.videoModalInfo h2 {margin:7px 0 4px;font:700 19px Manrope,sans-serif}
+.videoModalInfo p {margin:0;color:#999;font-size:10px}
+.videoModalInfo>strong {font:600 15px Manrope;white-space:nowrap}
+@keyframes videoFadeIn {from{opacity:0}to{opacity:1}}
+@keyframes videoModalIn {from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px) {
+  .productImage .productAdd,.productImage .productVideo {width:38px;height:38px;bottom:10px}
+  .productImage .productAdd {right:10px}
+  .productImage .productVideo {right:56px}
+  .videoOverlay {padding:14px}
+  .videoModal {border-radius:19px}
+  .videoStage {min-height:340px;padding:65px 22px 35px}
+  .videoModalInfo {padding:19px 20px 22px}
+}
