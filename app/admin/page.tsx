@@ -42,7 +42,7 @@ export default function AdminPage() {
     }
   }
 
-  useEffect(() => { refresh().catch(() => setConfigured(false)); }, []);
+  useEffect(() => { const params = new URLSearchParams(window.location.hash.slice(1)); const bootstrap = params.get("bootstrap"); if (bootstrap) setBootstrapToken(bootstrap); refresh().catch(() => setConfigured(false)); }, []);
 
   async function submit(path: string, payload: Record<string, unknown>, headers: Record<string, string> = {}) {
     setBusy(true); setMessage("");
@@ -59,7 +59,7 @@ export default function AdminPage() {
 
   async function authenticate() {
     const data = await submit(initialized ? "/api/admin/login" : "/api/admin/bootstrap", { email, password }, initialized ? {} : { "x-admin-bootstrap-token": bootstrapToken });
-    if (data) { setPassword(""); setBootstrapToken(""); setMessage(initialized ? "Connexion réussie." : "Compte Super Admin créé."); await refresh(); }
+    if (data) { setPassword(""); setBootstrapToken(""); window.history.replaceState(null, "", "/admin"); setMessage(initialized ? "Connexion réussie." : "Compte Super Admin créé."); await refresh(); }
   }
 
   async function createInvite() {
