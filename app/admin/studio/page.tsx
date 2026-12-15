@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import AdminShell from "@/components/admin-shell";
 import Link from "next/link";
 import { ArrowLeft, ImagePlus, Palette, Save, CheckCircle2 } from "lucide-react";
 
@@ -90,7 +91,7 @@ export default function AdminPage() {
   }
 
   return (
-    <main className="wolfAdmin">
+    <AdminShell active="studio" title="Studio visuel"><main className="wolfAdmin">
       <header className="adminTop">
         <Link href="/" className="adminBack"><ArrowLeft size={17}/> Retour au site</Link>
         <span>THE WOLF <small>CONTROL ROOM</small></span>
@@ -127,6 +128,6 @@ export default function AdminPage() {
         </div>
       </section>
       <footer className="adminFoot">THE WOLF · WEAR YOUR INSTINCT <span>VISUAL SYSTEM / 2026</span></footer>
-    </main>
+    </main></AdminShell>
   );
 }
