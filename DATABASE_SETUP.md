@@ -23,3 +23,22 @@ The schema stores Vercel Blob URLs and media metadata. Before enabling uploads, 
 
 ## Current limitation
 The current `/admin` page remains a local photo/palette prototype. This schema does not yet activate authentication, invitation emails, shared media uploads or database-backed CRUD. Those application routes and integrations must be implemented and tested after the database environment variable and authentication provider are available.
+
+## Admin authentication implementation
+The feature branch now includes:
+- Server-only Neon client and a database health endpoint at `/api/health/database`.
+- Signed, HTTP-only, SameSite=Strict admin session cookies (8-hour lifetime).
+- Password hashing with scrypt; no plaintext passwords are stored.
+- One-time Super Admin bootstrap restricted to `ADMIN_EMAIL` and `ADMIN_BOOTSTRAP_TOKEN`.
+- Admin invitations with hashed one-time tokens, a 72-hour expiry and invitee-chosen passwords.
+- Server-side admin session and invitation permission checks, plus audit entries.
+
+Before using the admin area, configure these server-side Vercel variables for Production and Preview:
+- `AUTH_SECRET`: random secret of at least 32 characters.
+- `ADMIN_BOOTSTRAP_TOKEN`: random one-time bootstrap secret of at least 32 characters. Remove it after the first Super Admin account is initialized.
+- `ADMIN_EMAIL`: `drivelinkxv76@gmail.com`.
+- `NEXT_PUBLIC_SITE_URL`: the canonical site URL used in invitation links.
+
+The existing Neon schema needs the additive migration in `database/schema.sql` (`ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS password_hash text`). Run the updated SQL once in Neon SQL Editor before the first admin bootstrap.
+
+Invitation links are currently generated in the dashboard for manual delivery; automatic email delivery requires an email provider. Shared media upload requires a configured Vercel Blob store and `BLOB_READ_WRITE_TOKEN`.
