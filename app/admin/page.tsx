@@ -77,6 +77,20 @@ export default function AdminPage() {
 
   return (
     <main data-admin-theme={theme} style={{ minHeight: "100vh", background: "#090909", color: "#f4f1eb", padding: "28px clamp(18px, 5vw, 72px)", fontFamily: "Arial, sans-serif", transition: "background .3s ease, color .3s ease" }}>
+      <style>{`
+        [data-admin-theme="dark"]{--login-bg:#090909;--login-card:#111113;--login-fg:#f4f1eb;--login-muted:#aaa;--login-line:#ffffff24;--login-input:#111}
+        [data-admin-theme="light"]{--login-bg:#f1f0f3;--login-card:#fff;--login-fg:#19191e;--login-muted:#686772;--login-line:#19191e20;--login-input:#faf9fb}
+        [data-admin-theme]{background:var(--login-bg)!important;color:var(--login-fg)!important;min-height:100vh}
+        [data-admin-theme] header{border-color:var(--login-line)!important}
+        [data-admin-theme] section{background:var(--login-card)!important;border-color:var(--login-line)!important;box-shadow:0 18px 55px #0001}
+        [data-admin-theme] h1,[data-admin-theme] h2,[data-admin-theme] strong{color:var(--login-fg)}
+        [data-admin-theme] p,[data-admin-theme] label{color:var(--login-muted)!important}
+        [data-admin-theme] input:not([type="checkbox"]){background:var(--login-input)!important;color:var(--login-fg)!important;border-color:var(--login-line)!important}
+        [data-admin-theme] a{color:var(--login-fg)}
+        [data-admin-theme] button{transition:background .2s,color .2s,border-color .2s}
+        [data-admin-theme="light"] button[aria-label^="Activer"]{background:#fff!important;color:#19191e!important;border-color:var(--login-line)!important}
+        [data-admin-theme="light"] form button{background:#19191e!important;color:#fff!important}
+      `}</style>
       {!admin && (
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 20, borderBottom: "1px solid #292929", paddingBottom: 22 }}>
         <Link href="/" style={{ color: "inherit", textDecoration: "none", letterSpacing: 3, fontWeight: 800 }}>◈ THE WOLF <span style={{ color: "#777", fontSize: 10, letterSpacing: 2 }}>CONTROL ROOM</span></Link>
