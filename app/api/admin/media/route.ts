@@ -37,7 +37,7 @@ export async function POST(request:Request) {
    const previous=await db`SELECT id,blob_url FROM media_assets WHERE id=${replaceId} LIMIT 1`;
    if(!previous.length){await del(blob.url);return NextResponse.json({error:"Média à remplacer introuvable."},{status:404});}
    const rows=await db`UPDATE media_assets SET title=${title},section=${section},media_type=${mediaType},mime_type=${file.type},blob_url=${blob.url},pathname=${blob.pathname},alt_text=${altText},status=${["draft","published","archived"].includes(status)?status:"draft"},file_size_bytes=${file.size},uploaded_by=${admin.id} WHERE id=${replaceId} RETURNING *`;
-   await del(previous[0].blob_url);
+   try{await del(previous[0].blob_url);}catch{}
    await writeAudit(admin.id,"media_replaced","media_asset",replaceId,{title,mediaType,section});
    return NextResponse.json({media:rows[0]});
   }
