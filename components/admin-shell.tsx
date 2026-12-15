@@ -81,7 +81,7 @@ export default function AdminShell({ children, active, title, email, role }: {
       <div className="wolf-shell-main">
         <header className="wolf-shell-top">
           <div><small>THE WOLF / ADMINISTRATION</small><h1>{title}</h1></div>
-          <div className="wolf-shell-actions"><a href="/">Voir le site ↗</a><button type="button" onClick={toggleTheme}>{light ? "☾ Mode sombre" : "☀ Mode clair"}</button></div>
+          <div className="wolf-shell-actions"><a href="/">Voir le site ↗</a><button type="button" onClick={toggleTheme}>{light ? "☾ Mode sombre" : "☀ Mode clair"}</button><button type="button" onClick={async () => { await fetch("/api/admin/logout", { method: "POST" }); window.location.href = "/admin"; }}>Déconnexion</button></div>
         </header>
         {children}
       </div>
