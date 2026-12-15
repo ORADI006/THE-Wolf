@@ -47,8 +47,8 @@ function extractPhotoPalette(image: HTMLImageElement): PhotoPalette | null {
 }
 
 export default function Home(){
- const [light,setLight]=useState(false); const [bag,setBag]=useState(0); const [menu,setMenu]=useState(false); const [activeOutfit,setActiveOutfit]=useState(0); const [photoPalette,setPhotoPalette]=useState<PhotoPalette|null>(null); const [heroSrc,setHeroSrc]=useState("/media/WhatsApp%20Image%202026-12-10%20at%2012.27.21.jpeg"); const [videoProduct,setVideoProduct]=useState<(typeof products)[number]|null>(null);
- useEffect(()=>{try{const saved=localStorage.getItem("wolf-brand-settings");if(saved){const data=JSON.parse(saved);if(data.heroImage)setHeroSrc(data.heroImage);if(data.palette)setPhotoPalette(data.palette);}}catch{}},[]);
+ const [light,setLight]=useState(false); const [bag,setBag]=useState(0); const [menu,setMenu]=useState(false); const [activeOutfit,setActiveOutfit]=useState(0); const [photoPalette,setPhotoPalette]=useState<PhotoPalette|null>(null); const [heroSrc,setHeroSrc]=useState("/media/WhatsApp%20Image%202026-12-10%20at%2012.27.21.jpeg"); const [videoProduct,setVideoProduct]=useState<(typeof products)[number]|null>(null); const [visibleProducts,setVisibleProducts]=useState(products); const [visibleOutfits,setVisibleOutfits]=useState(outfits); const currentOutfit=visibleOutfits[activeOutfit]||visibleOutfits[0];
+ useEffect(()=>{try{const saved=localStorage.getItem("wolf-brand-settings");if(saved){const data=JSON.parse(saved);if(data.heroImage)setHeroSrc(data.heroImage);if(data.palette)setPhotoPalette(data.palette);}}catch{} fetch("/api/catalog",{cache:"no-store"}).then(r=>r.json()).then(data=>{if(Array.isArray(data.products)&&data.products.length){setVisibleProducts(data.products.map((p:any,i:number)=>({name:p.name,type:p.collection_name||"THE WOLF SELECTION",price:(p.currency==="USD"?"$":"")+Number(p.price).toFixed(2),image:p.image_url||products[i%products.length].image})));} if(Array.isArray(data.looks)&&data.looks.length){setVisibleOutfits(data.looks.map((look:any,i:number)=>({title:look.title,description:look.description,image:look.image_url||outfits[i%visibleOutfits.length].image,panel:"#303030",pieces:(look.pieces||[]).map((piece:any)=>({name:piece.name,note:piece.note,price:(look.currency==="USD"?"$":"")+Number(piece.price).toFixed(2)})),total:look.total_price==null?"":(look.currency==="USD"?"$":"")+Number(look.total_price).toFixed(2)})));setActiveOutfit(0);}}).catch(()=>{});},[]);
  useEffect(()=>{if(!videoProduct)return;const previous=document.body.style.overflow;document.body.style.overflow="hidden";const onKey=(event:KeyboardEvent)=>{if(event.key==="Escape")setVideoProduct(null)};window.addEventListener("keydown",onKey);return()=>{document.body.style.overflow=previous;window.removeEventListener("keydown",onKey)}},[videoProduct]);
  return <main className={light?"site light":"site"} style={photoPalette?({"--photo-bg":photoPalette.background,"--photo-accent":photoPalette.accent} as React.CSSProperties):undefined}>
   <header className="header"><a className="brand" href="#">◈ THE WOLF<span>WEAR YOUR INSTINCT</span></a>
@@ -64,27 +64,27 @@ export default function Home(){
    <span className="vertical">BUILT FOR THE FEARLESS</span><div className="heroFoot">LUBUMBASHI · RDC <span>01 — 04</span></div>
   </section>
   <div className="ticker">WALK YOUR WAY ✳ DEFINE YOUR OWN ✳ NO RULES, JUST PRESENCE ✳</div>
-  <section id="collection" className="section"><div className="sectionHead"><div><p className="eyebrow darkText">THE WOLF SELECTION</p><h2>THE NEW<br/><i>STANDARD.</i></h2></div><p>Des pièces fortes. Des lignes épurées.<br/>Une identité qui ne demande pas la permission.</p></div><div className="grid">{products.map((p,i)=><article className="product" key={p.name}><div className="productImage" style={{backgroundImage:`url(https://images.unsplash.com/${p.image}?auto=format&fit=crop&w=900&q=85)`}}><span>0{i+1}</span><button className="productAdd" onClick={()=>setBag(bag+1)} aria-label="Ajouter au sac"><ShoppingBag size={18}/></button><button className="productVideo" onClick={()=>setVideoProduct(p)} aria-label={`Voir la vidéo de ${p.name}`} title="Voir la vidéo"><Play size={16} fill="currentColor"/></button></div><div className="productInfo"><div><h3>{p.name}</h3><p>{p.type}</p></div><strong>{p.price}</strong></div></article>)}</div></section>
+  <section id="collection" className="section"><div className="sectionHead"><div><p className="eyebrow darkText">THE WOLF SELECTION</p><h2>THE NEW<br/><i>STANDARD.</i></h2></div><p>Des pièces fortes. Des lignes épurées.<br/>Une identité qui ne demande pas la permission.</p></div><div className="grid">{visibleProducts.map((p,i)=><article className="product" key={p.name}><div className="productImage" style={{backgroundImage:`url(${p.image.startsWith("http")?p.image:"https://images.unsplash.com/"+p.image+"?auto=format&fit=crop&w=900&q=85"})`}}><span>0{i+1}</span><button className="productAdd" onClick={()=>setBag(bag+1)} aria-label="Ajouter au sac"><ShoppingBag size={18}/></button><button className="productVideo" onClick={()=>setVideoProduct(p)} aria-label={`Voir la vidéo de ${p.name}`} title="Voir la vidéo"><Play size={16} fill="currentColor"/></button></div><div className="productInfo"><div><h3>{p.name}</h3><p>{p.type}</p></div><strong>{p.price}</strong></div></article>)}</div></section>
   <section id="story" className="story">
    <div className="storyVisual">
-    <div className="storyImage" style={{backgroundImage:`url(${outfits[activeOutfit].image})`}}/><img className="paletteSampler" src={outfits[activeOutfit].image} alt="" crossOrigin="anonymous"/>
+    <div className="storyImage" style={{backgroundImage:`url(${currentOutfit.image})`}}/><img className="paletteSampler" src={outfits[activeOutfit].image} alt="" crossOrigin="anonymous"/>
     <div className="outfitCounter"><span>LOOK 0{activeOutfit+1}</span><span>0{outfits.length}</span></div>
     <div className="outfitControls">
      <button onClick={()=>setActiveOutfit((activeOutfit-1+outfits.length)%outfits.length)} aria-label="Look précédent">←</button>
      <button onClick={()=>setActiveOutfit((activeOutfit+1)%outfits.length)} aria-label="Look suivant">→</button>
     </div>
    </div>
-   <div className="storyCopy outfitDetails" style={{backgroundColor:photoPalette?.background||outfits[activeOutfit].panel}}>
+   <div className="storyCopy outfitDetails" style={{backgroundColor:photoPalette?.background||currentOutfit.panel}}>
     <p className="eyebrow">THE WOLF OUTFIT EDIT · LOOK 0{activeOutfit+1}</p>
-    <h2>{outfits[activeOutfit].title}</h2>
-    <p className="outfitDescription">{outfits[activeOutfit].description}</p>
+    <h2>{currentOutfit.title}</h2>
+    <p className="outfitDescription">{currentOutfit.description}</p>
     <div className="outfitPieces">
-     {outfits[activeOutfit].pieces.map((piece,i)=><article className="outfitPiece" key={piece.name}>
+     {currentOutfit.pieces.map((piece,i)=><article className="outfitPiece" key={piece.name}>
       <span className="pieceNumber">0{i+1}</span><div className="pieceText"><strong>{piece.name}</strong><small>{piece.note}</small></div><strong className="piecePrice">{piece.price}</strong><button className="pieceAdd" onClick={()=>setBag(bag+1)} aria-label={`Ajouter ${piece.name} au sac`}>+</button>
      </article>)}
     </div>
-    <div className="outfitTotal"><span>LOOK COMPLET</span><strong>{outfits[activeOutfit].total}</strong></div>
-    <div className="outfitDots">{outfits.map((look,i)=><button key={look.title} onClick={()=>setActiveOutfit(i)} className={i===activeOutfit?"active":""} aria-label={`Afficher le look ${i+1}`}/>)}</div>
+    <div className="outfitTotal"><span>LOOK COMPLET</span><strong>{currentOutfit.total}</strong></div>
+    <div className="outfitDots">{visibleOutfits.map((look,i)=><button key={look.title} onClick={()=>setActiveOutfit(i)} className={i===activeOutfit?"active":""} aria-label={`Afficher le look ${i+1}`}/>)}</div>
    </div>
   </section>
   <section id="journal" className="journal"><p className="eyebrow darkText">THE STYLE JOURNAL</p><h2>STYLE IS A<br/><i>LANGUAGE.</i></h2><p>Inspiration, conseils et idées de looks pour affirmer ton identité au quotidien.</p><a className="pill darkPill" href="#contact">DÉCOUVRIR NOS CONSEILS <ArrowUpRight size={17}/></a></section>
