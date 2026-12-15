@@ -4,14 +4,15 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 type Product = { id:string; name:string; slug:string; description:string; price:string|number; currency:string; stock_quantity:number; status:string; collection_id:string|null };
-type Collection = { id:string; name:string; slug:string; description:string; status:string; product_count:number };
+type Collection = { id:string; name:string; slug:string; description:string; status:string; product_count:number; cover_media_id:string|null };
+type MediaPick = { id:string; title:string; blob_url:string; media_type:string; status:string };
 const input: React.CSSProperties = { width:"100%", padding:13, borderRadius:10, border:"1px solid #333", background:"#101010", color:"#fff" };
 const btn: React.CSSProperties = { padding:"11px 16px", borderRadius:30, border:0, background:"#eee9df", color:"#111", fontWeight:700, cursor:"pointer" };
 
 export default function CatalogPage() {
   const [tab,setTab] = useState<"products"|"collections">("products");
   const [products,setProducts] = useState<Product[]>([]);
-  const [collections,setCollections] = useState<Collection[]>([]);
+  const [collections,setCollections] = useState<Collection[]>([]);\n  const [media,setMedia] = useState<MediaPick[]>([]);
   const [name,setName] = useState("");
   const [slug,setSlug] = useState("");
   const [description,setDescription] = useState("");
@@ -19,27 +20,27 @@ export default function CatalogPage() {
   const [currency,setCurrency] = useState("USD");
   const [stock,setStock] = useState("0");
   const [status,setStatus] = useState("draft");
-  const [collectionId,setCollectionId] = useState("");
+  const [collectionId,setCollectionId] = useState("");\n  const [mediaId,setMediaId] = useState("");\n  const [coverMediaId,setCoverMediaId] = useState("");
   const [editingId,setEditingId] = useState("");
   const [message,setMessage] = useState("");
   const [busy,setBusy] = useState(false);
 
   async function load() {
-    const [p,c] = await Promise.all([fetch("/api/admin/products",{cache:"no-store"}),fetch("/api/admin/collections",{cache:"no-store"})]);
+    const [p,c,m] = await Promise.all([fetch("/api/admin/products",{cache:"no-store"}),fetch("/api/admin/collections",{cache:"no-store"}),fetch("/api/admin/media",{cache:"no-store"})]);
     if(p.ok) setProducts((await p.json()).products || []);
-    if(c.ok) setCollections((await c.json()).collections || []);
+    if(c.ok) setCollections((await c.json()).collections || []);\n    if(m.ok) setMedia((await m.json()).media || []);
     if(p.status===401||c.status===401) window.location.href="/admin";
   }
   useEffect(()=>{load().catch(()=>setMessage("Impossible de charger le catalogue."));},[]);
 
-  function reset() { setName("");setSlug("");setDescription("");setPrice("");setCurrency("USD");setStock("0");setStatus("draft");setCollectionId("");setEditingId(""); }
-  function editProduct(p:Product) { setTab("products");setEditingId(p.id);setName(p.name);setSlug(p.slug);setDescription(p.description);setPrice(String(p.price));setCurrency(p.currency);setStock(String(p.stock_quantity));setStatus(p.status);setCollectionId(p.collection_id||""); }
-  function editCollection(c:Collection) { setTab("collections");setEditingId(c.id);setName(c.name);setSlug(c.slug);setDescription(c.description);setStatus(c.status); }
+  function reset() { setName("");setSlug("");setDescription("");setPrice("");setCurrency("USD");setStock("0");setStatus("draft");setCollectionId("");setMediaId("");setCoverMediaId("");setEditingId(""); }
+  function editProduct(p:Product) { setTab("products");setEditingId(p.id);setName(p.name);setSlug(p.slug);setDescription(p.description);setPrice(String(p.price));setCurrency(p.currency);setStock(String(p.stock_quantity));setStatus(p.status);setCollectionId(p.collection_id||"");setMediaId((p as any).primary_media_id||""); }
+  function editCollection(c:Collection) { setTab("collections");setEditingId(c.id);setName(c.name);setSlug(c.slug);setDescription(c.description);setStatus(c.status);setCoverMediaId(c.cover_media_id||""); }
 
   async function save(event:React.FormEvent) {
     event.preventDefault();setBusy(true);setMessage("");
     try {
-      const body = tab==="products" ? {id:editingId||undefined,name,slug,description,price:Number(price),currency,stock_quantity:Number(stock),status,collection_id:collectionId||null} : {id:editingId||undefined,name,slug,description,status};
+      const body = tab==="products" ? {id:editingId||undefined,name,slug,description,price:Number(price),currency,stock_quantity:Number(stock),status,collection_id:collectionId||null,media_id:mediaId||null} : {id:editingId||undefined,name,slug,description,status,cover_media_id:coverMediaId||null};
       const response=await fetch(tab==="products"?"/api/admin/products":"/api/admin/collections",{method:editingId?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
       const data=await response.json();if(!response.ok)throw new Error(data.error||"Enregistrement impossible.");
       setMessage(editingId?"Modification enregistrée.":"Élément créé.");reset();await load();
@@ -62,7 +63,7 @@ export default function CatalogPage() {
           <input required placeholder="Nom" value={name} onChange={e=>setName(e.target.value)} style={input}/>
           <input placeholder="Slug (URL)" value={slug} onChange={e=>setSlug(e.target.value)} style={input}/>
           <textarea placeholder="Description" value={description} onChange={e=>setDescription(e.target.value)} rows={3} style={input}/>
-          {tab==="products"&&<><input required type="number" min="0" step="0.01" placeholder="Prix" value={price} onChange={e=>setPrice(e.target.value)} style={input}/><div style={{display:"flex",gap:8}}><select value={currency} onChange={e=>setCurrency(e.target.value)} style={input}><option>USD</option><option>EUR</option><option>CDF</option></select><input type="number" min="0" placeholder="Stock" value={stock} onChange={e=>setStock(e.target.value)} style={input}/></div><select value={collectionId} onChange={e=>setCollectionId(e.target.value)} style={input}><option value="">Sans collection</option>{collections.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></>}
+          {tab==="products"&&<><input required type="number" min="0" step="0.01" placeholder="Prix" value={price} onChange={e=>setPrice(e.target.value)} style={input}/><div style={{display:"flex",gap:8}}><select value={currency} onChange={e=>setCurrency(e.target.value)} style={input}><option>USD</option><option>EUR</option><option>CDF</option></select><input type="number" min="0" placeholder="Stock" value={stock} onChange={e=>setStock(e.target.value)} style={input}/></div><select value={collectionId} onChange={e=>setCollectionId(e.target.value)} style={input}><option value="">Sans collection</option>{collections.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select><select value={mediaId} onChange={e=>setMediaId(e.target.value)} style={input}><option value="">Aucune image principale</option>{media.filter(m=>m.media_type==="image").map(m=><option key={m.id} value={m.id}>{m.title} · {m.status}</option>)}</select></>}{tab==="collections"&&<select value={coverMediaId} onChange={e=>setCoverMediaId(e.target.value)} style={input}><option value="">Aucune image de couverture</option>{media.filter(m=>m.media_type==="image").map(m=><option key={m.id} value={m.id}>{m.title}</option>)}</select>}
           <select value={status} onChange={e=>setStatus(e.target.value)} style={input}><option value="draft">Brouillon</option><option value="published">Publié</option><option value="archived">Archivé</option></select>
           <div style={{display:"flex",gap:9}}><button disabled={busy} style={btn}>{busy?"Enregistrement…":editingId?"Enregistrer les modifications":"Créer"}</button>{editingId&&<button type="button" onClick={reset} style={{...btn,background:"#333",color:"#fff"}}>Annuler</button>}</div>
           {message&&<p role="status" style={{color:"#d7b98b",fontSize:13}}>{message}</p>}
