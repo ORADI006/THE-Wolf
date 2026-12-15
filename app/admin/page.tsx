@@ -123,7 +123,7 @@ export default function AdminPage() {
             </div>
           </section>}
           {message && <p role="status" style={{ color: "#d7b98b", marginTop: 22 }}>{message}</p>}
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 40 }}><Link href="/admin/studio" style={{ ...buttonStyle, textDecoration: "none" }}>Ouvrir le studio visuel</Link><span style={{ color: "#777", alignSelf: "center", fontSize: 12 }}>Gestion des médias, produits et collections : prochaines intégrations du dashboard.</span></div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 40 }}><Link href="/admin/catalog" style={{ ...buttonStyle, textDecoration: "none" }}>Gérer produits & collections</Link><Link href="/admin/studio" style={{ ...buttonStyle, textDecoration: "none", background: "#222", color: "#eee" }}>Ouvrir le studio visuel</Link><span style={{ color: "#777", alignSelf: "center", fontSize: 12 }}>La gestion centralisée des médias sera activée avec le stockage Blob.</span></div>
         </div>
       )}
     </main>
