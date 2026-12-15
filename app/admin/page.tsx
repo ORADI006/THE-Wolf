@@ -20,7 +20,7 @@ export default function AdminPage() {
   const [initialized, setInitialized] = useState(true);
   const [admin, setAdmin] = useState<AdminRecord | null>(null);
   const [admins, setAdmins] = useState<AdminRecord[]>([]);
-  const [email, setEmail] = useState("drivelinkxv76@gmail.com");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [bootstrapToken, setBootstrapToken] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
