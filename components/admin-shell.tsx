@@ -17,6 +17,21 @@ export default function AdminShell({ children, active, title, email, role }: {
   children: ReactNode; active: string; title: string; email?: string; role?: string;
 }) {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [authState, setAuthState] = useState<"checking" | "ready" | "error">("checking");
+  const [account, setAccount] = useState<{ email: string; role: string } | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/me", { cache: "no-store" }).then(async response => {
+      if (!response.ok) throw new Error("Session indisponible.");
+      const data = await response.json();
+      if (!data.admin) { window.location.replace("/admin"); return; }
+      if (active) {
+        setAccount({ email: data.admin.email, role: data.admin.role === "super_admin" ? "SUPER ADMINISTRATEUR" : "ADMINISTRATEUR" });
+        setAuthState("ready");
+      }
+    }).catch(() => { if (active) setAuthState("error"); });
+    return () => { active = false; };
+  }, []);
   useEffect(() => {
     const saved = window.localStorage.getItem("the-wolf-admin-theme");
     if (saved === "light" || saved === "dark") setTheme(saved);
@@ -27,6 +42,7 @@ export default function AdminShell({ children, active, title, email, role }: {
     window.localStorage.setItem("the-wolf-admin-theme", next);
   }
   const light = theme === "light";
+  if (authState !== "ready") return <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#090909", color: "#f4f1eb", fontFamily: "Arial,sans-serif", padding: 24 }}><section style={{ maxWidth: 420, textAlign: "center", border: "1px solid #ffffff22", borderRadius: 20, padding: 28, background: "#141414" }}><strong>{authState === "checking" ? "Vérification de la session…" : "Session non vérifiable"}</strong><p style={{ color: "#999", lineHeight: 1.6 }}>{authState === "error" ? "Recharge la page ou reconnecte-toi à ton compte administrateur." : "Accès sécurisé au panneau THE WOLF."}</p>{authState === "error" && <a href="/admin" style={{ color: "#e7d2ad" }}>Retour à la connexion</a>}</section></main>;
   return (
     <div data-wolf-admin-theme={theme} className="wolf-control-shell" style={{
       minHeight: "100vh", display: "grid", gridTemplateColumns: "250px minmax(0,1fr)",
@@ -76,7 +92,7 @@ export default function AdminShell({ children, active, title, email, role }: {
         <nav className="wolf-shell-nav" aria-label="Navigation administration">
           {nav.map(item => <Link key={item.id} href={item.href} aria-current={active === item.id ? "page" : undefined}><span>{item.icon}</span>{item.label}</Link>)}
         </nav>
-        <div className="wolf-shell-account">{email || "Administrateur"}<small>{role || "ESPACE SÉCURISÉ"}</small></div>
+        <div className="wolf-shell-account">{email || account?.email || "Administrateur"}<small>{role || account?.role || "ESPACE SÉCURISÉ"}</small></div>
       </aside>
       <div className="wolf-shell-main">
         <header className="wolf-shell-top">
