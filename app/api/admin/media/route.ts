@@ -8,7 +8,7 @@ const imageTypes=["image/jpeg","image/png","image/webp","image/avif"];
 const videoTypes=["video/mp4","video/webm","video/quicktime"];
 async function allowed() { const admin=await getCurrentAdmin(); return admin&&(admin.role==="super_admin"||admin.permissions?.manage_media)?admin:null; }
 export async function GET() {
- const admin=await allowed();if(!admin)return NextResponse.json({error:"Non autorisé ou permission insuffisante."},{status:403});
+ const admin=await getCurrentAdmin();if(!admin||!(admin.role==="super_admin"||admin.permissions?.manage_media||admin.permissions?.manage_products||admin.permissions?.manage_collections))return NextResponse.json({error:"Non autorisé ou permission insuffisante."},{status:403});
  try{const db=getDb();const media=await db`SELECT id,title,section,media_type,mime_type,blob_url,pathname,alt_text,status,file_size_bytes,created_at FROM media_assets ORDER BY created_at DESC`;return NextResponse.json({media},{headers:{"Cache-Control":"no-store"}});}
  catch{return NextResponse.json({error:"Chargement des médias impossible."},{status:503});}
 }
