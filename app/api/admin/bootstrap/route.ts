@@ -27,6 +27,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Adresse Super Admin non autorisée." }, { status: 400 });
     }
     const db = getDb();
+    await db.unsafe("ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS password_hash text");
     const existing = await db`SELECT id FROM admin_users WHERE role = 'super_admin' LIMIT 1`;
     if (existing.length) return NextResponse.json({ error: "Le Super Admin est déjà initialisé." }, { status: 409 });
     const passwordHash = await hashPassword(password);
