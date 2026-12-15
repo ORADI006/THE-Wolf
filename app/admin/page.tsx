@@ -81,7 +81,8 @@ export default function AdminPage() {
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 20, borderBottom: "1px solid #292929", paddingBottom: 22 }}>
         <Link href="/" style={{ color: "inherit", textDecoration: "none", letterSpacing: 3, fontWeight: 800 }}>◈ THE WOLF <span style={{ color: "#777", fontSize: 10, letterSpacing: 2 }}>CONTROL ROOM</span></Link>
         <div style={{ display: "flex", gap: 16, alignItems: "center" }}>{admin && <span style={{ color: "#aaa", fontSize: 12 }}>{admin.email}</span>}<button type="button" aria-label={theme === "dark" ? "Activer le mode clair" : "Activer le mode sombre"} onClick={() => setTheme(current => current === "dark" ? "light" : "dark")} style={{ display: "inline-flex", alignItems: "center", gap: 8, border: "1px solid #7777", borderRadius: 30, padding: "9px 13px", background: "transparent", color: "inherit", cursor: "pointer", fontSize: 12 }}>{theme === "dark" ? "☀ Mode clair" : "☾ Mode sombre"}</button><Link href="/admin/studio" style={{ color: "#aaa", fontSize: 12 }}>Studio visuel</Link>{admin && <button onClick={logout} style={{ background: "transparent", color: "#eee", border: "1px solid #444", padding: "9px 14px", borderRadius: 30, cursor: "pointer" }}>Déconnexion</button>}</div>
-      </header>\n      )}
+      </header>
+      )}
 
       {!configured ? (
         <section style={{ maxWidth: 650, margin: "12vh auto", padding: 30, border: "1px solid #343434", borderRadius: 22, background: "#111" }}>
