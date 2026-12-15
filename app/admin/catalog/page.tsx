@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import AdminShell from "@/components/admin-shell";
+import AdminShell from "../../../components/admin-shell";
 import Link from "next/link";
 
 type Product = { id:string; name:string; slug:string; description:string; price:string|number; currency:string; stock_quantity:number; status:string; collection_id:string|null };
