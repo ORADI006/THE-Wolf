@@ -80,13 +80,36 @@ export default function AdminPage() {
     } finally { setBusy(false); }
   }
 
-  function publish() {
-    if (!image || !palette) return;
+  async function publish() {
+    if (!image || !palette || busy) return;
+    setBusy(true);
+    setMessage("Envoi de la photo vers la bibliothèque sécurisée…");
     try {
-      localStorage.setItem("wolf-brand-settings", JSON.stringify({ heroImage: image, palette, updatedAt: new Date().toISOString() }));
-      setMessage("Palette et photo enregistrées dans ce navigateur. Ouvre la page d’accueil pour voir le résultat.");
-    } catch {
-      setMessage("Stockage insuffisant dans ce navigateur. Essaie une photo plus légère.");
+      const imageBlob = await (await fetch(image)).blob();
+      const file = new File([imageBlob], filename || "wolf-brand.jpg", { type: "image/jpeg" });
+      const form = new FormData();
+      form.append("file", file);
+      form.append("title", "Identité visuelle — " + (filename || "THE WOLF"));
+      form.append("section", "hero");
+      form.append("media_type", "image");
+      form.append("alt_text", "Visuel principal de THE WOLF");
+      form.append("status", "published");
+      const uploadResponse = await fetch("/api/admin/media", { method: "POST", body: form });
+      const uploadData = await uploadResponse.json();
+      if (!uploadResponse.ok || !uploadData.media?.id) throw new Error(uploadData.error || "Téléversement impossible.");
+      setMessage("Photo enregistrée. Publication de la nouvelle identité visuelle…");
+      const saveResponse = await fetch("/api/brand-settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ hero_media_id: uploadData.media.id, palette })
+      });
+      const saveData = await saveResponse.json();
+      if (!saveResponse.ok) throw new Error(saveData.error || "Enregistrement de la palette impossible.");
+      setMessage("Identité visuelle publiée. Elle est maintenant partagée avec tous les visiteurs du site.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Publication impossible.");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -109,7 +132,7 @@ export default function AdminPage() {
           </label>
           <input id="wolf-photo" type="file" accept="image/*" onChange={e => onChoose(e.target.files?.[0])} disabled={busy}/>
           {filename && <p className="adminFilename">{filename}</p>}
-          <button className="adminPublish" onClick={publish} disabled={!palette || busy}><Save size={17}/> Appliquer cette identité visuelle</button>
+          <button className="adminPublish" onClick={publish} disabled={!palette || busy}><Save size={17}/> Publier cette identité visuelle</button>
           <p className="adminMessage" role="status">{message}</p>
         </div>
         <div className="adminPalette">
