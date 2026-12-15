@@ -29,7 +29,7 @@ The feature branch now includes:
 - Server-only Neon client and a database health endpoint at `/api/health/database`.
 - Signed, HTTP-only, SameSite=Strict admin session cookies (8-hour lifetime).
 - Password hashing with scrypt; no plaintext passwords are stored.
-- One-time Super Admin bootstrap restricted to `ADMIN_EMAIL` and `ADMIN_BOOTSTRAP_TOKEN`.
+- One-time Super Admin bootstrap restricted to `ADMIN_EMAIL` and `ADMIN_SETUP_TOKEN`.
 - Admin invitations with hashed one-time tokens, a 72-hour expiry and invitee-chosen passwords.
 - Server-side admin session and invitation permission checks, plus audit entries.
 
