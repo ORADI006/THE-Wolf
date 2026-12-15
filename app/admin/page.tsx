@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import AdminShell from "@/components/admin-shell";
 import Link from "next/link";
 
 type AdminRecord = { id: string; email: string; role: string; status: string; permissions: Record<string, boolean>; created_at: string; last_login_at: string | null };
@@ -101,7 +102,8 @@ export default function AdminPage() {
           {message && <p role="status" style={{ color: "#d7b98b", marginTop: 18 }}>{message}</p>}
         </section>
       ) : (
-        <div style={{ maxWidth: 1150, margin: "55px auto" }}>
+        <AdminShell active="overview" title="Vue d’ensemble" email={admin.email} role={admin.role === "super_admin" ? "SUPER ADMINISTRATEUR" : "ADMINISTRATEUR"}>
+        <div style={{ maxWidth: 1150, margin: "20px auto 0" }}>
           <p style={{ color: "#c5a879", letterSpacing: 3, fontSize: 11 }}>ADMINISTRATION / OVERVIEW</p>
           <h1 style={{ fontSize: "clamp(34px, 5vw, 58px)", margin: "10px 0" }}>Bienvenue dans <i>la meute.</i></h1>
           <p style={{ color: "#999", marginBottom: 34 }}>Session sécurisée · {admin.role === "super_admin" ? "Super Administrateur" : "Administrateur"}</p>
