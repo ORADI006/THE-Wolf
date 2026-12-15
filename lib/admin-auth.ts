@@ -76,5 +76,5 @@ export function validSameOrigin(request: Request) {
 
 export async function writeAudit(adminId: string, action: string, resourceType: string, resourceId: string | null = null, details: Record<string, unknown> = {}) {
   const db = getDb();
-  await db`INSERT INTO admin_audit_logs (actor_admin_id, action, resource_type, resource_id, details) VALUES (${adminId}, ${action}, ${resourceType}, ${resourceId}, ${db.json(details)})`;
+  await db`INSERT INTO admin_audit_logs (actor_admin_id, action, resource_type, resource_id, details) VALUES (${adminId}, ${action}, ${resourceType}, ${resourceId}, ${db.json(details as never)})`;
 }
