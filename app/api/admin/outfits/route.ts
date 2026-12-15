@@ -6,7 +6,7 @@ export const dynamic="force-dynamic";
 async function allowed(){const admin=await getCurrentAdmin();return admin&&(admin.role==="super_admin"||admin.permissions?.manage_products||admin.permissions?.manage_collections)?admin:null;}
 export async function GET(){
  const admin=await allowed();if(!admin)return NextResponse.json({error:"Non autorisé ou permission insuffisante."},{status:403});
- try{const db=getDb();const looks=await db`SELECT l.*,m.blob_url AS cover_url,COALESCE((SELECT json_agg(json_build_object('id',i.id,'item_name',i.item_name,'item_note',i.item_note,'price',i.price,'product_id',i.product_id) ORDER BY i.sort_order) FROM outfit_items i WHERE i.look_id=l.id),'[]'::json) AS items FROM outfit_looks l LEFT JOIN media_assets m ON m.id=l.cover_media_id ORDER BY l.sort_order,l.created_at DESC`;return NextResponse.json({looks},{headers:{"Cache-Control":"no-store"}});}
+ try{const db=getDb();const looks=await db`SELECT l.*,m.blob_url AS cover_url,COALESCE((SELECT json_agg(json_build_object('id',i.id,'name',i.item_name,'note',i.item_note,'price',i.price,'product_id',i.product_id) ORDER BY i.sort_order) FROM outfit_items i WHERE i.look_id=l.id),'[]'::json) AS items FROM outfit_looks l LEFT JOIN media_assets m ON m.id=l.cover_media_id ORDER BY l.sort_order,l.created_at DESC`;return NextResponse.json({looks},{headers:{"Cache-Control":"no-store"}});}
  catch{return NextResponse.json({error:"Chargement des tenues impossible."},{status:503});}
 }
 export async function POST(request:Request){
