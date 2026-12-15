@@ -14,7 +14,7 @@ function safeEqual(a: string, b: string) {
 
 export async function POST(request: Request) {
   if (!validSameOrigin(request)) return NextResponse.json({ error: "Origine non autorisée." }, { status: 403 });
-  const bootstrapSecret = process.env.ADMIN_BOOTSTRAP_TOKEN;
+  const bootstrapSecret = process.env.ADMIN_SETUP_TOKEN;
   const supplied = request.headers.get("x-admin-bootstrap-token") || "";
   if (!bootstrapSecret || bootstrapSecret.length < 32 || !safeEqual(bootstrapSecret, supplied)) {
     return NextResponse.json({ error: "Initialisation non autorisée. Configure le jeton de première installation." }, { status: 403 });
