@@ -2,15 +2,16 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { Home, Images, ShoppingBag, Shirt, Users, ClipboardList, Palette, Sun, Moon, ExternalLink, LogOut } from "lucide-react";
 
 const nav = [
-  { id: "overview", label: "Vue d’ensemble", href: "/admin", icon: "⌂" },
-  { id: "media", label: "Bibliothèque média", href: "/admin/media", icon: "▧" },
-  { id: "catalog", label: "Produits & collections", href: "/admin/catalog", icon: "◇" },
-  { id: "outfits", label: "Looks & tenues", href: "/admin/outfits", icon: "◈" },
-  { id: "team", label: "Administrateurs", href: "/admin/team", icon: "♙" },
-  { id: "audit", label: "Journal des actions", href: "/admin/audit", icon: "◷" },
-  { id: "studio", label: "Studio visuel", href: "/admin/studio", icon: "✧" },
+  { id: "overview", label: "Vue d’ensemble", href: "/admin", icon: Home },
+  { id: "media", label: "Bibliothèque média", href: "/admin/media", icon: Images },
+  { id: "catalog", label: "Produits & collections", href: "/admin/catalog", icon: ShoppingBag },
+  { id: "outfits", label: "Looks & tenues", href: "/admin/outfits", icon: Shirt },
+  { id: "team", label: "Administrateurs", href: "/admin/team", icon: Users },
+  { id: "audit", label: "Journal des actions", href: "/admin/audit", icon: ClipboardList },
+  { id: "studio", label: "Studio visuel", href: "/admin/studio", icon: Palette },
 ];
 
 export default function AdminShell({ children, active, title, email, role }: {
@@ -56,14 +57,14 @@ export default function AdminShell({ children, active, title, email, role }: {
         .wolf-control-shell[data-wolf-admin-theme="dark"]{--shell-line:#ffffff20;--shell-panel:linear-gradient(155deg,#1c1b1d,#101012 75%);--shell-muted:#929096;--shell-hover:#ffffff0c;--shell-active:#ffffff17}
         .wolf-control-shell[data-wolf-admin-theme="light"]{--shell-line:#17171b1c;--shell-panel:linear-gradient(155deg,#fff,#e5e4e9 85%);--shell-muted:#73717a;--shell-hover:#17171b08;--shell-active:#17171b10}
         .wolf-shell-brand{display:flex;align-items:center;gap:11px;padding:5px 8px 25px;border-bottom:1px solid var(--shell-line);color:inherit;text-decoration:none;font-weight:800;letter-spacing:2px;font-size:14px}
-        .wolf-shell-mark{width:38px;height:38px;border:1px solid var(--shell-line);border-radius:13px;display:grid;place-items:center;font-size:18px;background:var(--shell-hover)}
+        .wolf-shell-mark{width:42px;height:42px;border:1px solid var(--shell-line);border-radius:14px;display:grid;place-items:center;background:var(--shell-hover);color:var(--shell-fg)}.wolf-shell-mark svg{width:27px;height:27px;stroke-width:1.65}
         .wolf-shell-brand small{display:block;color:var(--shell-muted);font-size:8px;letter-spacing:2px;margin-top:5px;font-weight:500}
         .wolf-shell-caption{font-size:9px;letter-spacing:2px;color:var(--shell-muted);padding:25px 10px 11px}
         .wolf-shell-nav{display:grid;gap:6px}
         .wolf-shell-nav a{display:flex;align-items:center;gap:12px;padding:12px 11px;border:1px solid transparent;border-radius:12px;text-decoration:none;color:var(--shell-muted);font-size:12px;transition:.2s}
         .wolf-shell-nav a:hover{background:var(--shell-hover);color:inherit}
         .wolf-shell-nav a[aria-current="page"]{background:var(--shell-active);border-color:var(--shell-line);color:inherit}
-        .wolf-shell-nav span{width:22px;text-align:center;font-size:16px}
+        .wolf-shell-nav svg{width:17px;height:17px;flex:0 0 17px;stroke-width:1.8}
         .wolf-shell-account{margin-top:auto;padding:15px 10px 10px;border-top:1px solid var(--shell-line);font-size:11px;overflow-wrap:anywhere}
         .wolf-shell-account small{display:block;color:var(--shell-muted);font-size:9px;letter-spacing:1px;margin-top:5px}
         .wolf-shell-main{min-width:0;padding:5px 12px 28px}
@@ -126,10 +127,10 @@ export default function AdminShell({ children, active, title, email, role }: {
 
       `}</style>
       <aside className="wolf-control-sidebar">
-        <Link href="/" className="wolf-shell-brand"><span className="wolf-shell-mark">◈</span><span>THE WOLF<small>CONTROL CENTER</small></span></Link>
+        <Link href="/" className="wolf-shell-brand"><span className="wolf-shell-mark"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M7 7 15 12 20 9 25 12 33 7 30 21 26 30 20 35 14 30 10 21 7 7Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="m13 17 5 3-2 4m11-7-5 3 2 4M17 29l3-2 3 2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg></span><span>THE WOLF<small>CONTROL CENTER</small></span></Link>
         <div className="wolf-shell-caption">ESPACE DE GESTION</div>
         <nav className="wolf-shell-nav" aria-label="Navigation administration">
-          {nav.map(item => <Link key={item.id} href={item.href} aria-current={active === item.id ? "page" : undefined}><span>{item.icon}</span>{item.label}</Link>)}
+          {nav.map(item => { const Icon = item.icon; return <Link key={item.id} href={item.href} aria-current={active === item.id ? "page" : undefined}><Icon aria-hidden="true" />{item.label}</Link>; })}
         </nav>
         <div className="wolf-shell-account">{email || account?.email || "Administrateur"}<small>{role || account?.role || "ESPACE SÉCURISÉ"}</small></div>
       </aside>
