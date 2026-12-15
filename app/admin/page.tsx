@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import AdminShell from "@/components/admin-shell";
+import AdminShell from "../../components/admin-shell";
 import Link from "next/link";
 
 type AdminRecord = { id: string; email: string; role: string; status: string; permissions: Record<string, boolean>; created_at: string; last_login_at: string | null };
