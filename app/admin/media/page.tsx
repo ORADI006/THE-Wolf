@@ -1,6 +1,6 @@
 "use client";
 import { useEffect,useState } from "react";
-import AdminShell from "@/components/admin-shell";
+import AdminShell from "../../../components/admin-shell";
 import Link from "next/link";
 type Media={id:string;title:string;section:string;media_type:string;mime_type:string;blob_url:string;alt_text:string;status:string;file_size_bytes:number};
 const input:React.CSSProperties={width:"100%",padding:12,borderRadius:10,border:"1px solid #333",background:"#101010",color:"#fff"};
