@@ -12,7 +12,8 @@ const btn: React.CSSProperties = { padding:"11px 16px", borderRadius:30, border:
 export default function CatalogPage() {
   const [tab,setTab] = useState<"products"|"collections">("products");
   const [products,setProducts] = useState<Product[]>([]);
-  const [collections,setCollections] = useState<Collection[]>([]);\n  const [media,setMedia] = useState<MediaPick[]>([]);
+  const [collections,setCollections] = useState<Collection[]>([]);
+  const [media,setMedia] = useState<MediaPick[]>([]);
   const [name,setName] = useState("");
   const [slug,setSlug] = useState("");
   const [description,setDescription] = useState("");
@@ -20,7 +21,9 @@ export default function CatalogPage() {
   const [currency,setCurrency] = useState("USD");
   const [stock,setStock] = useState("0");
   const [status,setStatus] = useState("draft");
-  const [collectionId,setCollectionId] = useState("");\n  const [mediaId,setMediaId] = useState("");\n  const [coverMediaId,setCoverMediaId] = useState("");
+  const [collectionId,setCollectionId] = useState("");
+  const [mediaId,setMediaId] = useState("");
+  const [coverMediaId,setCoverMediaId] = useState("");
   const [editingId,setEditingId] = useState("");
   const [message,setMessage] = useState("");
   const [busy,setBusy] = useState(false);
@@ -28,7 +31,8 @@ export default function CatalogPage() {
   async function load() {
     const [p,c,m] = await Promise.all([fetch("/api/admin/products",{cache:"no-store"}),fetch("/api/admin/collections",{cache:"no-store"}),fetch("/api/admin/media",{cache:"no-store"})]);
     if(p.ok) setProducts((await p.json()).products || []);
-    if(c.ok) setCollections((await c.json()).collections || []);\n    if(m.ok) setMedia((await m.json()).media || []);
+    if(c.ok) setCollections((await c.json()).collections || []);
+    if(m.ok) setMedia((await m.json()).media || []);
     if(p.status===401||c.status===401) window.location.href="/admin";
   }
   useEffect(()=>{load().catch(()=>setMessage("Impossible de charger le catalogue."));},[]);
