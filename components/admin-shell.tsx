@@ -85,6 +85,45 @@ export default function AdminShell({ children, active, title, email, role }: {
         .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main textarea,
         .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main select{background:#f7f6f8!important;color:#17171b!important;border-color:#17171b24!important}
         @media(max-width:900px){.wolf-control-shell{grid-template-columns:1fr!important;padding:12px!important;gap:12px!important}.wolf-control-sidebar{position:relative;top:auto;height:auto;min-height:0;padding:14px}.wolf-shell-brand{padding-bottom:12px}.wolf-shell-caption{padding:14px 8px 8px}.wolf-shell-nav{display:flex;overflow-x:auto;padding-bottom:4px}.wolf-shell-nav a{white-space:nowrap;flex:0 0 auto}.wolf-shell-account{display:none}.wolf-shell-main{padding:0 4px 20px}.wolf-shell-top{min-height:65px}}
+        /* Unified light/dark tokens for every admin screen, including legacy inline styles. */
+        .wolf-control-shell[data-wolf-admin-theme="dark"]{--shell-bg:#09090b;--shell-fg:#f4f2ed;--shell-muted:#a5a2aa;--shell-card:#151519;--shell-card-soft:#1d1d22;--shell-input:#101014;--shell-line:#ffffff20;--shell-accent:#c5a879;--shell-shadow:0 16px 45px #0003}
+        .wolf-control-shell[data-wolf-admin-theme="light"]{--shell-bg:#f2f1f4;--shell-fg:#19191e;--shell-muted:#686772;--shell-card:#ffffff;--shell-card-soft:#f8f7fa;--shell-input:#fff;--shell-line:#19191e20;--shell-accent:#8b642e;--shell-shadow:0 14px 38px #19191e0d}
+        .wolf-control-shell{background:var(--shell-bg)!important;color:var(--shell-fg)!important;min-height:100vh}
+        .wolf-shell-main,.wolf-shell-main>main{color:var(--shell-fg)!important}
+        .wolf-shell-main>main{background:transparent!important;min-height:0!important}
+        .wolf-shell-main>main *{transition-property:background-color,border-color,color,box-shadow}
+        .wolf-shell-main>main h1,.wolf-shell-main>main h2,.wolf-shell-main>main h3,.wolf-shell-main>main strong{color:var(--shell-fg)}
+        .wolf-shell-main>main p,.wolf-shell-main>main small,.wolf-shell-main>main label,.wolf-shell-main>main .adminFilename{color:var(--shell-muted)}
+        .wolf-shell-main>main a{color:var(--shell-accent)}
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main [style*="background:#14"],
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main [style*="background: #14"],
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main [style*="background:#11"],
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main [style*="background: #11"],
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main [style*="background:#09"],
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main [style*="background: #09"]{background:var(--shell-card)!important;color:var(--shell-fg)!important;border-color:var(--shell-line)!important;box-shadow:var(--shell-shadow)}
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main [style*="border:1px solid #29"],
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main [style*="border: 1px solid #29"],
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main [style*="borderBottom: 1px solid #29"]{border-color:var(--shell-line)!important}
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main input:not([type="checkbox"]):not([type="radio"]),
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main textarea,
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main select{background:var(--shell-input)!important;color:var(--shell-fg)!important;border-color:var(--shell-line)!important;color-scheme:light}
+        .wolf-control-shell[data-wolf-admin-theme="dark"] .wolf-shell-main>main input:not([type="checkbox"]):not([type="radio"]),
+        .wolf-control-shell[data-wolf-admin-theme="dark"] .wolf-shell-main>main textarea,
+        .wolf-control-shell[data-wolf-admin-theme="dark"] .wolf-shell-main>main select{color-scheme:dark}
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main button:not(.adminPublish){color:var(--shell-fg)}
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main article,
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main form{background-color:var(--shell-card)!important;border-color:var(--shell-line)!important;color:var(--shell-fg)!important;box-shadow:var(--shell-shadow)}
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main .adminDrop,
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main .adminEmpty{background:var(--shell-card-soft)!important;border-color:var(--shell-line)!important;color:var(--shell-muted)!important}
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main .adminDrop strong,
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main .adminPreview h2{color:#fff!important}
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main .adminSwatches>div{color:#fff!important}
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main .adminFoot{border-color:var(--shell-line)!important;color:var(--shell-muted)!important}
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-top{border-color:var(--shell-line)}
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-actions a,
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-actions button{background:#ffffffb8;border-color:var(--shell-line);color:var(--shell-fg)}
+        @media(prefers-reduced-motion:reduce){.wolf-control-shell *{transition:none!important;animation:none!important}}
+
       `}</style>
       <aside className="wolf-control-sidebar">
         <Link href="/" className="wolf-shell-brand"><span className="wolf-shell-mark">◈</span><span>THE WOLF<small>CONTROL CENTER</small></span></Link>
