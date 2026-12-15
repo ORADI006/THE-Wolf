@@ -63,7 +63,7 @@ export async function getCurrentAdmin(): Promise<Admin | null> {
   if (!decoded.sub || decoded.exp < Math.floor(Date.now() / 1000)) return null;
   const db = getDb();
   const rows = await db`SELECT id, email, role, status, permissions FROM admin_users WHERE id = ${decoded.sub} AND status = 'active' LIMIT 1`;
-  return rows[0] ?? null;
+  return (rows[0] as unknown as Admin) ?? null;
 }
 
 export function hashInviteToken(token: string) { return createHash("sha256").update(token).digest("hex"); }
