@@ -27,11 +27,20 @@ export async function POST(request:Request) {
   const section=String(form.get("section")||"other");
   if(!["hero","collection","outfit","journal","product","other"].includes(section))return NextResponse.json({error:"Section invalide."},{status:400});
   const title=String(form.get("title")||file.name).slice(0,180);
+  const replaceId=String(form.get("replace_id")||"");
   const altText=String(form.get("alt_text")||"").slice(0,500);
   const status=String(form.get("status")||"draft");
   const blob=await put("the-wolf/"+section+"/"+file.name,file,{access:"public",addRandomSuffix:true,contentType:file.type});
   uploadedUrl=blob.url;
   const db=getDb();
+  if(replaceId){
+   const previous=await db`SELECT id,blob_url FROM media_assets WHERE id=${replaceId} LIMIT 1`;
+   if(!previous.length){await del(blob.url);return NextResponse.json({error:"Média à remplacer introuvable."},{status:404});}
+   const rows=await db`UPDATE media_assets SET title=${title},section=${section},media_type=${mediaType},mime_type=${file.type},blob_url=${blob.url},pathname=${blob.pathname},alt_text=${altText},status=${["draft","published","archived"].includes(status)?status:"draft"},file_size_bytes=${file.size},uploaded_by=${admin.id} WHERE id=${replaceId} RETURNING *`;
+   await del(previous[0].blob_url);
+   await writeAudit(admin.id,"media_replaced","media_asset",replaceId,{title,mediaType,section});
+   return NextResponse.json({media:rows[0]});
+  }
   const rows=await db`INSERT INTO media_assets (title,section,media_type,mime_type,blob_url,pathname,alt_text,status,file_size_bytes,uploaded_by) VALUES (${title},${section},${mediaType},${file.type},${blob.url},${blob.pathname},${altText},${["draft","published","archived"].includes(status)?status:"draft"},${file.size},${admin.id}) RETURNING *`;
   await writeAudit(admin.id,"media_uploaded","media_asset",rows[0].id,{title,mediaType,section});
   return NextResponse.json({media:rows[0]},{status:201});
