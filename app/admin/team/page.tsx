@@ -1,6 +1,6 @@
 "use client";
 import { useEffect,useState } from "react";
-import AdminShell from "@/components/admin-shell";
+import AdminShell from "../../../components/admin-shell";
 import Link from "next/link";
 type Admin={id:string;email:string;role:string;status:string;permissions:Record<string,boolean>};
 const keys=[["manage_admins","Gérer les administrateurs"],["manage_media","Gérer photos et vidéos"],["manage_products","Gérer produits et prix"],["manage_collections","Gérer les collections"],["view_audit_logs","Consulter le journal"]];
