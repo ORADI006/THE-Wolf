@@ -1,6 +1,6 @@
 "use client";
 import { useEffect,useState } from "react";
-import AdminShell from "@/components/admin-shell";
+import AdminShell from "../../../components/admin-shell";
 import Link from "next/link";
 type Log={id:number;action:string;resource_type:string;resource_id:string|null;details:Record<string,unknown>;created_at:string;actor_email:string|null};
 export default function AuditPage(){
