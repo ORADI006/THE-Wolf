@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import AdminShell from "@/components/admin-shell";
+import AdminShell from "../../../components/admin-shell";
 import Link from "next/link";
 import { ArrowLeft, ImagePlus, Palette, Save, CheckCircle2 } from "lucide-react";
 
