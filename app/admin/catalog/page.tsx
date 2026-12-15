@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import AdminShell from "@/components/admin-shell";
 import Link from "next/link";
 
 type Product = { id:string; name:string; slug:string; description:string; price:string|number; currency:string; stock_quantity:number; status:string; collection_id:string|null };
@@ -56,7 +57,7 @@ export default function CatalogPage() {
     const data=await response.json();setMessage(response.ok?"Suppression effectuée.":data.error||"Suppression impossible.");if(response.ok){reset();await load();}
   }
 
-  return <main style={{minHeight:"100vh",background:"#090909",color:"#f4f1eb",padding:"26px clamp(18px,5vw,72px)",fontFamily:"Arial,sans-serif"}}>
+  return <AdminShell active="catalog" title="Produits & collections"><main style={{minHeight:"100vh",background:"#090909",color:"#f4f1eb",padding:"26px clamp(18px,5vw,72px)",fontFamily:"Arial,sans-serif"}}>
     <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",borderBottom:"1px solid #292929",paddingBottom:20}}><Link href="/admin" style={{color:"inherit",textDecoration:"none"}}>← CONTROL ROOM</Link><Link href="/" style={{color:"#aaa",textDecoration:"none"}}>Voir le site ↗</Link></header>
     <section style={{maxWidth:1150,margin:"45px auto"}}>
       <p style={{color:"#c5a879",letterSpacing:3,fontSize:11}}>CATALOG MANAGEMENT</p><h1 style={{fontSize:46,margin:"8px 0 28px"}}>Produits & <i>collections.</i></h1>
@@ -81,5 +82,5 @@ export default function CatalogPage() {
         </section>
       </div>
     </section>
-  </main>;
+  </main></AdminShell>;
 }
