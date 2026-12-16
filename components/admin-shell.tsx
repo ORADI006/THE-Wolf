@@ -149,6 +149,14 @@ export default function AdminShell({ children, active, title, email, role }: {
         .wolf-control-shell .wolf-shell-main>main p,
         .wolf-control-shell .wolf-shell-main>main small,
         .wolf-control-shell .wolf-shell-main>main label{color:var(--shell-subtle)}
+        .wolf-control-shell .wolf-shell-main>main [style*="background:"]:not(.adminPreview):not(.adminSoft):not(.adminDrop):not(.adminPublish):not(.adminSwatches)>*{
+          border-color:var(--shell-border);
+        }
+        .wolf-control-shell .wolf-shell-main>main [style*="background:"]:not(.adminPreview):not(.adminSoft):not(.adminDrop):not(.adminPublish):not(.adminSwatches){
+          background-color:var(--shell-surface)!important;
+          border-color:var(--shell-border)!important;
+          color:var(--shell-text)!important;
+        }
         .wolf-control-shell .wolf-shell-main>main article,
         .wolf-control-shell .wolf-shell-main>main form,
         .wolf-control-shell .wolf-shell-main>main [style*="background:#14"],
