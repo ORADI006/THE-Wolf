@@ -123,6 +123,76 @@ export default function AdminShell({ children, active, title, email, role }: {
         .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-top{border-color:var(--shell-line)}
         .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-actions a,
         .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-actions button{background:#ffffffb8;border-color:var(--shell-line);color:var(--shell-fg)}
+
+        /* Theme contract: all admin pages inherit the same palette. */
+        .wolf-control-shell[data-wolf-admin-theme="dark"]{
+          color-scheme:dark;
+          --shell-page:#09090b;--shell-surface:#151519;--shell-surface-raised:#1d1d22;
+          --shell-text:#f4f2ed;--shell-subtle:#a5a2aa;--shell-border:#ffffff20;
+          --shell-field:#101014;--shell-primary:#c5a879;--shell-primary-contrast:#111;
+          --shell-danger:#e5a0a0;--shell-success:#9bc7a8;
+        }
+        .wolf-control-shell[data-wolf-admin-theme="light"]{
+          color-scheme:light;
+          --shell-page:#f2f1f4;--shell-surface:#fff;--shell-surface-raised:#f8f7fa;
+          --shell-text:#19191e;--shell-subtle:#686772;--shell-border:#19191e20;
+          --shell-field:#fff;--shell-primary:#8b642e;--shell-primary-contrast:#fff;
+          --shell-danger:#a43d45;--shell-success:#287447;
+        }
+        .wolf-control-shell .wolf-shell-main{background:transparent!important;color:var(--shell-text)!important}
+        .wolf-control-shell .wolf-shell-main>main{background:transparent!important;color:var(--shell-text)!important}
+        .wolf-control-shell .wolf-shell-main>main h1,
+        .wolf-control-shell .wolf-shell-main>main h2,
+        .wolf-control-shell .wolf-shell-main>main h3,
+        .wolf-control-shell .wolf-shell-main>main h4,
+        .wolf-control-shell .wolf-shell-main>main strong{color:var(--shell-text)}
+        .wolf-control-shell .wolf-shell-main>main p,
+        .wolf-control-shell .wolf-shell-main>main small,
+        .wolf-control-shell .wolf-shell-main>main label{color:var(--shell-subtle)}
+        .wolf-control-shell .wolf-shell-main>main article,
+        .wolf-control-shell .wolf-shell-main>main form,
+        .wolf-control-shell .wolf-shell-main>main [style*="background:#14"],
+        .wolf-control-shell .wolf-shell-main>main [style*="background: #14"],
+        .wolf-control-shell .wolf-shell-main>main [style*="background:#11"],
+        .wolf-control-shell .wolf-shell-main>main [style*="background: #11"],
+        .wolf-control-shell .wolf-shell-main>main [style*="background:#09"],
+        .wolf-control-shell .wolf-shell-main>main [style*="background: #09"],
+        .wolf-control-shell .wolf-shell-main>main [style*="background:#1"],
+        .wolf-control-shell .wolf-shell-main>main [style*="background: #1"]{
+          background-color:var(--shell-surface)!important;
+          border-color:var(--shell-border)!important;
+          color:var(--shell-text)!important;
+          box-shadow:var(--shell-shadow);
+        }
+        .wolf-control-shell .wolf-shell-main>main input:not([type="checkbox"]):not([type="radio"]),
+        .wolf-control-shell .wolf-shell-main>main textarea,
+        .wolf-control-shell .wolf-shell-main>main select{
+          background:var(--shell-field)!important;color:var(--shell-text)!important;
+          border-color:var(--shell-border)!important;
+        }
+        .wolf-control-shell .wolf-shell-main>main input::placeholder,
+        .wolf-control-shell .wolf-shell-main>main textarea::placeholder{color:var(--shell-subtle)!important;opacity:.8}
+        .wolf-control-shell .wolf-shell-main>main button:not(.adminPublish){
+          background-color:var(--shell-surface-raised);border-color:var(--shell-border);
+          color:var(--shell-text);
+        }
+        .wolf-control-shell .wolf-shell-main>main a{color:var(--shell-primary)}
+        .wolf-control-shell .wolf-shell-main>main [style*="border:1px solid #"],
+        .wolf-control-shell .wolf-shell-main>main [style*="border: 1px solid #"],
+        .wolf-control-shell .wolf-shell-main>main [style*="borderBottom: 1px solid #"]{border-color:var(--shell-border)!important}
+        .wolf-control-shell .wolf-shell-main>main table,
+        .wolf-control-shell .wolf-shell-main>main th,
+        .wolf-control-shell .wolf-shell-main>main td{border-color:var(--shell-border)}
+        .wolf-control-shell .wolf-shell-main>main .adminDrop,
+        .wolf-control-shell .wolf-shell-main>main .adminEmpty{background:var(--shell-surface-raised)!important;color:var(--shell-subtle)!important}
+        .wolf-control-shell .wolf-shell-main>main .adminPreview,
+        .wolf-control-shell .wolf-shell-main>main .adminSwatches>div{color:#fff!important}
+        .wolf-control-shell .wolf-shell-main>main .adminPreview h2,
+        .wolf-control-shell .wolf-shell-main>main .adminSwatches b,
+        .wolf-control-shell .wolf-shell-main>main .adminSwatches span{color:#fff!important}
+        .wolf-control-shell .wolf-shell-main>main .adminFoot{border-color:var(--shell-border)!important;color:var(--shell-subtle)!important}
+        .wolf-control-shell .wolf-shell-main>main :focus-visible{outline:2px solid var(--shell-primary);outline-offset:3px}
+
         @media(prefers-reduced-motion:reduce){.wolf-control-shell *{transition:none!important;animation:none!important}}
 
       `}</style>
