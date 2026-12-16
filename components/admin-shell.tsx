@@ -191,6 +191,15 @@ export default function AdminShell({ children, active, title, email, role }: {
         .wolf-control-shell .wolf-shell-main>main .adminSwatches b,
         .wolf-control-shell .wolf-shell-main>main .adminSwatches span{color:#fff!important}
         .wolf-control-shell .wolf-shell-main>main .adminFoot{border-color:var(--shell-border)!important;color:var(--shell-subtle)!important}
+        .wolf-control-shell .wolf-shell-main>main [style*="color:"]{color:var(--shell-text)!important}
+        .wolf-control-shell .wolf-shell-main>main p[style*="color:"],
+        .wolf-control-shell .wolf-shell-main>main small[style*="color:"],
+        .wolf-control-shell .wolf-shell-main>main label[style*="color:"]{color:var(--shell-subtle)!important}
+        .wolf-control-shell .wolf-shell-main>main .adminPreview,
+        .wolf-control-shell .wolf-shell-main>main .adminDrop,
+        .wolf-control-shell .wolf-shell-main>main .adminSwatches>div,
+        .wolf-control-shell .wolf-shell-main>main .adminPreview [style*="color:"],
+        .wolf-control-shell .wolf-shell-main>main .adminSwatches [style*="color:"]{color:#fff!important}
         .wolf-control-shell .wolf-shell-main>main :focus-visible{outline:2px solid var(--shell-primary);outline-offset:3px}
 
         @media(prefers-reduced-motion:reduce){.wolf-control-shell *{transition:none!important;animation:none!important}}
