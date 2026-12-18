@@ -46,7 +46,7 @@ export default function AdminShell({ children, active, title, email, role }: {
   if (authState !== "ready") return <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#090909", color: "#f4f1eb", fontFamily: "Arial,sans-serif", padding: 24 }}><section style={{ maxWidth: 420, textAlign: "center", border: "1px solid #ffffff22", borderRadius: 20, padding: 28, background: "#141414" }}><strong>{authState === "checking" ? "Vérification de la session…" : "Session non vérifiable"}</strong><p style={{ color: "#999", lineHeight: 1.6 }}>{authState === "error" ? "Recharge la page ou reconnecte-toi à ton compte administrateur." : "Accès sécurisé au panneau THE WOLF."}</p>{authState === "error" && <a href="/admin" style={{ color: "#e7d2ad" }}>Retour à la connexion</a>}</section></main>;
   return (
     <div data-wolf-admin-theme={theme} className="wolf-control-shell" style={{
-      minHeight: "100vh", display: "grid", gridTemplateColumns: "250px minmax(0,1fr)",
+      minHeight: "100vh", display: "grid", gridTemplateColumns: "250px minmax(0,1fr)", alignItems: "start",
       gap: 22, padding: 22, background: light ? "#eeedf0" : "#090909",
       color: light ? "#17171b" : "#f4f1eb", transition: "background .25s,color .25s",
       fontFamily: "Arial,sans-serif"
@@ -212,7 +212,36 @@ export default function AdminShell({ children, active, title, email, role }: {
 
         @media(prefers-reduced-motion:reduce){.wolf-control-shell *{transition:none!important;animation:none!important}}
 
-      `}</style>
+      `}
+        /* Stable admin frame: the sidebar stays anchored while the content scrolls. */
+        .wolf-control-shell{align-items:start!important;min-height:100dvh!important}
+        .wolf-control-sidebar{position:sticky!important;top:22px!important;align-self:start!important;height:calc(100dvh - 44px)!important;min-height:0!important;max-height:calc(100dvh - 44px)!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--shell-muted) transparent}
+        .wolf-shell-main{min-width:0!important;align-self:start!important}
+        .wolf-shell-top{position:relative;z-index:2}
+        @media(max-width:900px){
+          .wolf-control-shell{align-items:stretch!important}
+          .wolf-control-sidebar{position:relative!important;top:auto!important;align-self:stretch!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important}
+        }
+        /* Final theme tokens are applied to all admin sections, cards and controls. */
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main article,
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main form,
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main section>div[style],
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main [class*="Card"],
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main [class*="card"]{
+          background-color:var(--shell-surface)!important;border-color:var(--shell-border)!important;color:var(--shell-text)!important;
+        }
+        .wolf-control-shell[data-wolf-admin-theme="light"] .wolf-shell-main>main :is(input,textarea,select){
+          color-scheme:light!important;background-color:var(--shell-field)!important;color:var(--shell-text)!important;border-color:var(--shell-border)!important;
+        }
+        .wolf-control-shell[data-wolf-admin-theme="dark"] .wolf-shell-main>main :is(input,textarea,select){
+          color-scheme:dark!important;background-color:var(--shell-field)!important;color:var(--shell-text)!important;border-color:var(--shell-border)!important;
+        }
+        .wolf-control-shell .wolf-shell-main>main :is(table,th,td){border-color:var(--shell-border)!important}
+        .wolf-control-shell .wolf-shell-main>main :is(button,a,[role="button"]){transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease}
+        .wolf-control-shell .wolf-shell-actions button:hover{border-color:var(--shell-primary)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--shell-primary) 16%,transparent)}
+        .wolf-control-shell .wolf-shell-nav a:focus-visible,.wolf-control-shell button:focus-visible{outline:2px solid var(--shell-primary);outline-offset:3px}
+
+      </style>
       <aside className="wolf-control-sidebar">
         <Link href="/" className="wolf-shell-brand"><span className="wolf-shell-mark"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M7 7 15 12 20 9 25 12 33 7 30 21 26 30 20 35 14 30 10 21 7 7Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="m13 17 5 3-2 4m11-7-5 3 2 4M17 29l3-2 3 2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg></span><span>THE WOLF<small>CONTROL CENTER</small></span></Link>
         <div className="wolf-shell-caption">ESPACE DE GESTION</div>
