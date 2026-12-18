@@ -212,7 +212,6 @@ export default function AdminShell({ children, active, title, email, role }: {
 
         @media(prefers-reduced-motion:reduce){.wolf-control-shell *{transition:none!important;animation:none!important}}
 
-      `}
         /* Stable admin frame: the sidebar stays anchored while the content scrolls. */
         .wolf-control-shell{align-items:start!important;min-height:100dvh!important}
         .wolf-control-sidebar{position:sticky!important;top:22px!important;align-self:start!important;height:calc(100dvh - 44px)!important;min-height:0!important;max-height:calc(100dvh - 44px)!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--shell-muted) transparent}
@@ -241,7 +240,7 @@ export default function AdminShell({ children, active, title, email, role }: {
         .wolf-control-shell .wolf-shell-actions button:hover{border-color:var(--shell-primary)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--shell-primary) 16%,transparent)}
         .wolf-control-shell .wolf-shell-nav a:focus-visible,.wolf-control-shell button:focus-visible{outline:2px solid var(--shell-primary);outline-offset:3px}
 
-      </style>
+      `}</style>
       <aside className="wolf-control-sidebar">
         <Link href="/" className="wolf-shell-brand"><span className="wolf-shell-mark"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M7 7 15 12 20 9 25 12 33 7 30 21 26 30 20 35 14 30 10 21 7 7Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="m13 17 5 3-2 4m11-7-5 3 2 4M17 29l3-2 3 2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg></span><span>THE WOLF<small>CONTROL CENTER</small></span></Link>
         <div className="wolf-shell-caption">ESPACE DE GESTION</div>
