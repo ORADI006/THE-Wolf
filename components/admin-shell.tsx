@@ -18,19 +18,24 @@ export default function AdminShell({ children, active, title, email, role }: {
   children: ReactNode; active: string; title: string; email?: string; role?: string;
 }) {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
-  const [authState, setAuthState] = useState<"checking" | "ready" | "error">("checking");
   const [account, setAccount] = useState<{ email: string; role: string } | null>(null);
+  // Vérification silencieuse : ne bloque jamais le rendu ni la navigation.
   useEffect(() => {
     let active = true;
-    fetch("/api/admin/me", { cache: "no-store" }).then(async response => {
-      if (!response.ok) throw new Error("Session indisponible.");
-      const data = await response.json();
-      if (!data.admin) { window.location.replace("/admin"); return; }
-      if (active) {
-        setAccount({ email: data.admin.email, role: data.admin.role === "super_admin" ? "SUPER ADMINISTRATEUR" : "ADMINISTRATEUR" });
-        setAuthState("ready");
-      }
-    }).catch(() => { if (active) setAuthState("error"); });
+    fetch("/api/admin/me", { cache: "no-store" })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (active && data?.admin) {
+          setAccount({
+            email: data.admin.email,
+            role: data.admin.role === "super_admin" ? "SUPER ADMINISTRATEUR" : "ADMINISTRATEUR"
+          });
+        }
+      })
+      .catch(() => {
+        // Les pages et les API gèrent leurs propres erreurs d'accès.
+        // Une vérification de session en arrière-plan ne doit afficher aucune alerte.
+      });
     return () => { active = false; };
   }, []);
   useEffect(() => {
@@ -43,7 +48,6 @@ export default function AdminShell({ children, active, title, email, role }: {
     window.localStorage.setItem("the-wolf-admin-theme", next);
   }
   const light = theme === "light";
-  if (authState !== "ready") return <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#090909", color: "#f4f1eb", fontFamily: "Arial,sans-serif", padding: 24 }}><section style={{ maxWidth: 420, textAlign: "center", border: "1px solid #ffffff22", borderRadius: 20, padding: 28, background: "#141414" }}><strong>{authState === "checking" ? "Vérification de la session…" : "Session non vérifiable"}</strong><p style={{ color: "#999", lineHeight: 1.6 }}>{authState === "error" ? "Recharge la page ou reconnecte-toi à ton compte administrateur." : "Accès sécurisé au panneau THE WOLF."}</p>{authState === "error" && <a href="/admin" style={{ color: "#e7d2ad" }}>Retour à la connexion</a>}</section></main>;
   return (
     <div data-wolf-admin-theme={theme} className="wolf-control-shell" style={{
       minHeight: "100vh", display: "grid", gridTemplateColumns: "250px minmax(0,1fr)", alignItems: "start",
