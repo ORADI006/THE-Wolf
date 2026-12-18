@@ -16,6 +16,7 @@ const outfits = [
 ];
 
 type PhotoPalette = { background:string; accent:string; soft:string };
+type CartLine = { id:string; name:string; type:string; price:string; image:string; quantity:number };
 function extractPhotoPalette(image: HTMLImageElement): PhotoPalette | null {
  try {
   const canvas=document.createElement("canvas");
@@ -47,14 +48,26 @@ function extractPhotoPalette(image: HTMLImageElement): PhotoPalette | null {
 }
 
 export default function Home(){
- const [light,setLight]=useState(false); const [bag,setBag]=useState(0); const [menu,setMenu]=useState(false); const [activeOutfit,setActiveOutfit]=useState(0); const [photoPalette,setPhotoPalette]=useState<PhotoPalette|null>(null); const [heroSrc,setHeroSrc]=useState("/media/WhatsApp%20Image%202026-12-10%20at%2012.27.21.jpeg"); const [videoProduct,setVideoProduct]=useState<(typeof products)[number]|null>(null); const [visibleProducts,setVisibleProducts]=useState(products); const [visibleOutfits,setVisibleOutfits]=useState(outfits); const currentOutfit=visibleOutfits[activeOutfit]||visibleOutfits[0];
+ const [light,setLight]=useState(false); const [cart,setCart]=useState<CartLine[]>([]); const [cartOpen,setCartOpen]=useState(false); const [menu,setMenu]=useState(false); const [activeOutfit,setActiveOutfit]=useState(0); const [photoPalette,setPhotoPalette]=useState<PhotoPalette|null>(null); const [heroSrc,setHeroSrc]=useState("/media/WhatsApp%20Image%202026-12-10%20at%2012.27.21.jpeg"); const [videoProduct,setVideoProduct]=useState<(typeof products)[number]|null>(null); const [visibleProducts,setVisibleProducts]=useState(products); const [visibleOutfits,setVisibleOutfits]=useState(outfits); const currentOutfit=visibleOutfits[activeOutfit]||visibleOutfits[0];
+ const cartCount=cart.reduce((sum,item)=>sum+item.quantity,0);
+ const cartTotal=cart.reduce((sum,item)=>sum+(Number(item.price.replace(/[^0-9.,]/g,"").replace(",", "."))||0)*item.quantity,0);
+ function addToCart(item:{name:string;type:string;price:string;image:string;id?:string}){
+  const id=item.id||[item.name,item.type,item.price,item.image].join("::");
+  setCart(previous=>previous.some(line=>line.id===id)?previous.map(line=>line.id===id?{...line,quantity:line.quantity+1}:line):[...previous,{id,name:item.name,type:item.type,price:item.price,image:item.image,quantity:1}]);
+  setCartOpen(true);
+ }
+ function changeCartQuantity(id:string,delta:number){setCart(previous=>previous.map(line=>line.id===id?{...line,quantity:Math.max(1,line.quantity+delta)}:line))}
+ function removeFromCart(id:string){setCart(previous=>previous.filter(line=>line.id!==id))}
+ useEffect(()=>{try{const saved=localStorage.getItem("the-wolf-cart");if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))setCart(parsed)}}catch{}},[]);
+ useEffect(()=>{try{localStorage.setItem("the-wolf-cart",JSON.stringify(cart))}catch{}},[cart]);
+ useEffect(()=>{if(!cartOpen)return;const previous=document.body.style.overflow;document.body.style.overflow="hidden";const onKey=(event:KeyboardEvent)=>{if(event.key==="Escape")setCartOpen(false)};window.addEventListener("keydown",onKey);return()=>{document.body.style.overflow=previous;window.removeEventListener("keydown",onKey)}},[cartOpen]);
  useEffect(()=>{try{const saved=localStorage.getItem("wolf-brand-settings");if(saved){const data=JSON.parse(saved);if(data.heroImage)setHeroSrc(data.heroImage);if(data.palette)setPhotoPalette(data.palette);}}catch{} fetch("/api/brand-settings",{cache:"no-store"}).then(r=>r.json()).then(data=>{if(data.heroImage)setHeroSrc(data.heroImage);if(data.palette)setPhotoPalette(data.palette)}).catch(()=>{}); fetch("/api/catalog",{cache:"no-store"}).then(r=>r.json()).then(data=>{if(Array.isArray(data.products)&&data.products.length){setVisibleProducts(data.products.map((p:any,i:number)=>({name:p.name,type:p.collection_name||"THE WOLF SELECTION",price:(p.currency==="USD"?"$":"")+Number(p.price).toFixed(2),image:p.image_url||products[i%products.length].image})));} if(Array.isArray(data.looks)&&data.looks.length){setVisibleOutfits(data.looks.map((look:any,i:number)=>({title:look.title,description:look.description,image:look.image_url||outfits[i%outfits.length].image,panel:"#303030",pieces:(look.pieces||[]).map((piece:any)=>({name:piece.name,note:piece.note,price:(look.currency==="USD"?"$":"")+Number(piece.price).toFixed(2)})),total:look.total_price==null?"":(look.currency==="USD"?"$":"")+Number(look.total_price).toFixed(2)})));setActiveOutfit(0);}}).catch(()=>{});},[]);
  useEffect(()=>{if(!videoProduct)return;const previous=document.body.style.overflow;document.body.style.overflow="hidden";const onKey=(event:KeyboardEvent)=>{if(event.key==="Escape")setVideoProduct(null)};window.addEventListener("keydown",onKey);return()=>{document.body.style.overflow=previous;window.removeEventListener("keydown",onKey)}},[videoProduct]);
  return <main className={light?"site light":"site"} style={photoPalette?({"--photo-bg":photoPalette.background,"--photo-accent":photoPalette.accent} as React.CSSProperties):undefined}>
   <header className="header"><a className="brand" href="#">◈ THE WOLF<span>WEAR YOUR INSTINCT</span></a>
    <button className="menu" onClick={()=>setMenu(!menu)} aria-label="Menu"><Menu size={20}/></button>
    <nav className={menu?"nav open":"nav"}><a href="#collection">COLLECTIONS</a><a href="#story">THE STORY</a><a href="#journal">STYLE JOURNAL</a><a href="#contact">CONTACT</a></nav>
-   <div className="actions"><button onClick={()=>setLight(!light)} aria-label="Changer le thème">{light?<Moon/>:<Sun/>}</button><button onClick={()=>setBag(bag+1)} className="bag"><ShoppingBag size={17}/> BAG ({bag})</button></div>
+   <div className="actions"><button onClick={()=>setLight(!light)} aria-label="Changer le thème">{light?<Moon/>:<Sun/>}</button><button onClick={()=>setCartOpen(true)} className="bag" aria-label={`Ouvrir le panier, ${cartCount} article(s)`}><ShoppingBag size={17}/> BAG ({cartCount})</button></div>
   </header>
   <section className="hero">
    <div className="heroPortrait"><img src={heroSrc} alt="Portrait du mannequin THE WOLF" onLoad={e=>{const palette=extractPhotoPalette(e.currentTarget);if(palette)setPhotoPalette(palette)}}/></div>
@@ -64,7 +77,7 @@ export default function Home(){
    <span className="vertical">BUILT FOR THE FEARLESS</span><div className="heroFoot">LUBUMBASHI · RDC <span>01 — 04</span></div>
   </section>
   <div className="ticker">WALK YOUR WAY ✳ DEFINE YOUR OWN ✳ NO RULES, JUST PRESENCE ✳</div>
-  <section id="collection" className="section"><div className="sectionHead"><div><p className="eyebrow darkText">THE WOLF SELECTION</p><h2>THE NEW<br/><i>STANDARD.</i></h2></div><p>Des pièces fortes. Des lignes épurées.<br/>Une identité qui ne demande pas la permission.</p></div><div className="grid">{visibleProducts.map((p,i)=><article className="product" key={p.name}><div className="productImage" style={{backgroundImage:`url(${p.image.startsWith("http")?p.image:"https://images.unsplash.com/"+p.image+"?auto=format&fit=crop&w=900&q=85"})`}}><span>0{i+1}</span><button className="productAdd" onClick={()=>setBag(bag+1)} aria-label="Ajouter au sac"><ShoppingBag size={18}/></button><button className="productVideo" onClick={()=>setVideoProduct(p)} aria-label={`Voir la vidéo de ${p.name}`} title="Voir la vidéo"><Play size={16} fill="currentColor"/></button></div><div className="productInfo"><div><h3>{p.name}</h3><p>{p.type}</p></div><strong>{p.price}</strong></div></article>)}</div></section>
+  <section id="collection" className="section"><div className="sectionHead"><div><p className="eyebrow darkText">THE WOLF SELECTION</p><h2>THE NEW<br/><i>STANDARD.</i></h2></div><p>Des pièces fortes. Des lignes épurées.<br/>Une identité qui ne demande pas la permission.</p></div><div className="grid">{visibleProducts.map((p,i)=><article className="product" key={p.name}><div className="productImage" style={{backgroundImage:`url(${p.image.startsWith("http")?p.image:"https://images.unsplash.com/"+p.image+"?auto=format&fit=crop&w=900&q=85"})`}}><span>0{i+1}</span><button className="productAdd" onClick={()=>addToCart({id:`product:${p.name}:${p.type}`,name:p.name,type:p.type,price:p.price,image:p.image.startsWith("http")?p.image:"https://images.unsplash.com/"+p.image+"?auto=format&fit=crop&w=900&q=85"})} aria-label={`Ajouter ${p.name} au panier`}><ShoppingBag size={18}/></button><button className="productVideo" onClick={()=>setVideoProduct(p)} aria-label={`Voir la vidéo de ${p.name}`} title="Voir la vidéo"><Play size={16} fill="currentColor"/></button></div><div className="productInfo"><div><h3>{p.name}</h3><p>{p.type}</p></div><strong>{p.price}</strong></div></article>)}</div></section>
   <section id="story" className="story">
    <div className="storyVisual">
     <div className="storyImage" style={{backgroundImage:`url(${currentOutfit.image})`}}/><img className="paletteSampler" src={currentOutfit.image} alt="" crossOrigin="anonymous"/>
@@ -80,7 +93,7 @@ export default function Home(){
     <p className="outfitDescription">{currentOutfit.description}</p>
     <div className="outfitPieces">
      {currentOutfit.pieces.map((piece,i)=><article className="outfitPiece" key={piece.name}>
-      <span className="pieceNumber">0{i+1}</span><div className="pieceText"><strong>{piece.name}</strong><small>{piece.note}</small></div><strong className="piecePrice">{piece.price}</strong><button className="pieceAdd" onClick={()=>setBag(bag+1)} aria-label={`Ajouter ${piece.name} au sac`}>+</button>
+      <span className="pieceNumber">0{i+1}</span><div className="pieceText"><strong>{piece.name}</strong><small>{piece.note}</small></div><strong className="piecePrice">{piece.price}</strong><button className="pieceAdd" onClick={()=>addToCart({id:`look:${currentOutfit.title}:${piece.name}`,name:piece.name,type:currentOutfit.title,price:piece.price,image:currentOutfit.image})} aria-label={`Ajouter ${piece.name} au panier`}>+</button>
      </article>)}
     </div>
     <div className="outfitTotal"><span>LOOK COMPLET</span><strong>{currentOutfit.total}</strong></div>
@@ -89,6 +102,15 @@ export default function Home(){
   </section>
   <section id="journal" className="journal"><p className="eyebrow darkText">THE STYLE JOURNAL</p><h2>STYLE IS A<br/><i>LANGUAGE.</i></h2><p>Inspiration, conseils et idées de looks pour affirmer ton identité au quotidien.</p><a className="pill darkPill" href="#contact">DÉCOUVRIR NOS CONSEILS <ArrowUpRight size={17}/></a></section>
   <footer id="contact"><a className="brand" href="#">◈ THE WOLF<span>WEAR YOUR INSTINCT</span></a><p>Une identité. Aucune limite.</p><a href="https://instagram.com" aria-label="Instagram"><Instagram/></a><small>© 2026 THE WOLF · LUBUMBASHI, RDC</small></footer>
+  {cartOpen&&<div className="cartOverlay" role="dialog" aria-modal="true" aria-label="Votre panier" onMouseDown={e=>{if(e.target===e.currentTarget)setCartOpen(false)}}>
+   <aside className="cartDrawer">
+    <div className="cartHead"><div><span>THE WOLF / SELECTION</span><h2>Votre panier <small>({cartCount})</small></h2></div><button onClick={()=>setCartOpen(false)} aria-label="Fermer le panier"><X size={21}/></button></div>
+    {cart.length===0?<div className="cartEmpty"><ShoppingBag size={34}/><h3>Votre panier est vide</h3><p>Ajoutez une pièce de la collection pour la retrouver ici.</p><button onClick={()=>setCartOpen(false)}>Continuer mes achats</button></div>:<>
+     <div className="cartItems">{cart.map(line=><article className="cartItem" key={line.id}><div className="cartItemImage" style={{backgroundImage:`url("${line.image}")`}}/><div className="cartItemInfo"><span>{line.type}</span><h3>{line.name}</h3><strong>{line.price}</strong><div className="cartItemControls"><button onClick={()=>changeCartQuantity(line.id,-1)} aria-label={`Diminuer la quantité de ${line.name}`}>−</button><b>{line.quantity}</b><button onClick={()=>changeCartQuantity(line.id,1)} aria-label={`Augmenter la quantité de ${line.name}`}>+</button><button className="cartRemove" onClick={()=>removeFromCart(line.id)}>Retirer</button></div></div></article>)}</div>
+     <div className="cartSummary"><div><span>Sous-total</span><strong>${cartTotal.toFixed(2)}</strong></div><p>Les frais de livraison seront confirmés lors de la commande.</p><button onClick={()=>{window.location.href=`https://wa.me/?text=${encodeURIComponent("Bonjour THE WOLF, je souhaite commander :\n"+cart.map(line=>`${line.quantity} × ${line.name} — ${line.price}`).join("\n")+`\nTotal : ${cartTotal.toFixed(2)}`)}`}}>Commander maintenant <ArrowUpRight size={17}/></button><button className="cartContinue" onClick={()=>setCartOpen(false)}>Continuer mes achats</button></div>
+    </>}
+   </aside>
+  </div>}
   {videoProduct&&<div className="videoOverlay" role="dialog" aria-modal="true" aria-label={`Vidéo produit ${videoProduct.name}`} onMouseDown={e=>{if(e.target===e.currentTarget)setVideoProduct(null)}}><div className="videoModal"><button className="videoClose" onClick={()=>setVideoProduct(null)} aria-label="Fermer la fenêtre vidéo"><X size={20}/></button><div className="videoStage"><div className="videoStageIcon"><Video size={30}/></div><span className="videoStageLabel">THE WOLF · PRODUCT FILM</span><p>La vidéo de ce produit sera bientôt disponible.</p><small>Les photos et vidéos seront ajoutées depuis le dashboard admin.</small></div><div className="videoModalInfo"><div><span>THE WOLF SELECTION</span><h2>{videoProduct.name}</h2><p>{videoProduct.type}</p></div><strong>{videoProduct.price}</strong></div></div></div>}
  </main>
 }
