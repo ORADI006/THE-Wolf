@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS admin_users (
   status text NOT NULL DEFAULT 'invited' CHECK (status IN ('invited','active','disabled')),
   permissions jsonb NOT NULL DEFAULT '{}'::jsonb,
   auth_user_id text UNIQUE,
+  password_hash text,
   invited_by uuid REFERENCES admin_users(id) ON DELETE SET NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
@@ -136,3 +137,6 @@ END $$;
 
 -- Provision the super-admin through a verified application bootstrap.
 -- Never insert or store a plaintext password in this database.
+
+-- Backward-compatible migration for databases created before password auth was added.
+ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS password_hash text;

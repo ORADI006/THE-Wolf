@@ -1,25 +1,44 @@
-# THE WOLF — Neon & admin setup
+# THE WOLF — Neon, administration et médias
 
-## Prepared in this repository
-- PostgreSQL schema for administrators, one-time invitations, permissions, media, collections, products, outfit looks and audit logs.
-- No plaintext passwords are stored. The first super-admin identity is reserved for `drivelinkxv76@gmail.com`, and must be bootstrapped only after a verified authentication account exists.
+## Base de données
+- Le schéma PostgreSQL est dans `database/schema.sql`.
+- La variable `DATABASE_URL` est configurée dans Vercel pour Production, Preview et Development.
+- Le pilote PostgreSQL et le client serveur se trouvent dans `lib/db.ts`.
+- Le diagnostic de connexion est disponible sur `/api/health/database`.
 
-## Neon configuration
-1. Rotate the Neon role password because the previous connection string was exposed in chat.
-2. Open the Neon SQL Editor and execute `database/schema.sql`.
-3. In Vercel → Project → Settings → Environment Variables, add `DATABASE_URL` for Production, Preview and Development. Paste the new connection string directly in Vercel. Do not send it in chat or commit it.
-4. For local development, copy `.env.example` to `.env.local`, add the new value and keep `.env.local` out of Git.
+## Sécurité et Super Admin
+Les variables serveur suivantes sont configurées dans Vercel :
+- `AUTH_SECRET` : secret de signature des sessions.
+- `ADMIN_SETUP_TOKEN` : jeton de première installation.
+- `ADMIN_EMAIL` : `drivelinkxv76@gmail.com`.
+- `NEXT_PUBLIC_SITE_URL` : URL canonique utilisée dans les invitations.
 
-## Media storage
-The schema stores Vercel Blob URLs and media metadata. Before enabling uploads, create/configure a Blob store and add `BLOB_READ_WRITE_TOKEN` as a server-only Vercel environment variable. Never use a `NEXT_PUBLIC_` prefix for this token.
+Pour initialiser le Super Admin :
+1. Ouvrir la page `/admin` du déploiement de prévisualisation.
+2. Dans Vercel → Settings → Environment Variables, copier la valeur de `ADMIN_SETUP_TOKEN` et la saisir dans le champ du jeton d'installation.
+3. Créer un mot de passe personnel d'au moins 12 caractères.
+4. Une fois le compte créé, le jeton ne permet plus de créer un autre Super Admin car l'API refuse toute seconde initialisation. Il peut ensuite être supprimé des variables Vercel.
 
-## Required security before launch
-- Database access must run in server-only code.
-- Enforce permissions in every server route/action; hiding buttons is not authorization.
-- Hash invitation tokens before storage; expire them and accept them only once.
-- Invite administrators with one-time links so each person chooses their own password.
-- Protect the super-admin from deletion/demotion and record admin mutations in `admin_audit_logs`.
-- Do not enable public write access to admin, media or product tables.
+Les mots de passe sont hachés avec scrypt. Les sessions sont signées, HTTP-only, SameSite=Strict et expirent après 8 heures. Les invitations utilisent des jetons hachés, à usage unique, valables 72 heures. Les autorisations sont contrôlées côté serveur. Le Super Admin ne peut pas être désactivé ni rétrogradé.
 
-## Current limitation
-The current `/admin` page remains a local photo/palette prototype. This schema does not yet activate authentication, invitation emails, shared media uploads or database-backed CRUD. Those application routes and integrations must be implemented and tested after the database environment variable and authentication provider are available.
+## Fonctions d'administration déjà intégrées
+- Connexion, déconnexion et initialisation du Super Admin.
+- Invitations d'administrateurs avec choix de leur propre mot de passe.
+- Gestion des rôles, autorisations et désactivation/réactivation des comptes.
+- Gestion des produits, collections et looks de la section The Story.
+- Bibliothèque de photos et vidéos, remplacement, publication, archivage et suppression.
+- Journal d'audit.
+- Catalogue public alimenté par les éléments publiés en base.
+
+Les liens d'invitation sont actuellement générés dans le dashboard pour transmission manuelle. L'envoi automatique par e-mail nécessite une clé d'un fournisseur d'e-mail (par exemple Resend).
+
+## Stockage des médias
+L'API d'upload est intégrée à Vercel Blob. Pour l'activer :
+1. Créer un Blob Store dans Vercel Storage.
+2. Ajouter `BLOB_READ_WRITE_TOKEN` comme variable serveur dans Vercel (ne jamais utiliser le préfixe `NEXT_PUBLIC_`).
+3. Redéployer le projet.
+
+Les photos acceptées sont JPEG, PNG, WebP et AVIF (15 Mo maximum). Les vidéos acceptées sont MP4, WebM et QuickTime (100 Mo maximum).
+
+## Déploiement
+Le travail est isolé sur la branche `feature/neon-database-connection`. La prévisualisation doit être testée avant de fusionner vers `main` et de mettre à jour le site public.
