@@ -6,7 +6,9 @@ import { getDb } from "./db";
 
 const scrypt = promisify(scryptCallback);
 const COOKIE_NAME = "wolf_admin_session";
-const SESSION_SECONDS = 60 * 60 * 8;
+// Keep the administrator signed in across normal navigation and browser restarts.
+// The session expires after 30 days; the user can still sign out manually.
+const SESSION_SECONDS = 60 * 60 * 24 * 30;
 
 export type Admin = { id: string; email: string; role: "super_admin" | "admin"; status: string; permissions: Record<string, boolean> };
 
