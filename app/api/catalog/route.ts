@@ -12,7 +12,7 @@ export async function GET(){
    db`SELECT c.id,c.name,c.slug,c.description,m.blob_url AS cover_url FROM collections c LEFT JOIN media_assets m ON m.id=c.cover_media_id WHERE c.status='published' ORDER BY c.sort_order,c.created_at DESC`,
    db`SELECT l.id,l.title,l.description,l.total_price,l.currency,m.blob_url AS image_url,COALESCE((SELECT json_agg(json_build_object('name',i.item_name,'note',i.item_note,'price',i.price) ORDER BY i.sort_order) FROM outfit_items i WHERE i.look_id=l.id),'[]'::json) AS pieces FROM outfit_looks l LEFT JOIN media_assets m ON m.id=l.cover_media_id WHERE l.status='published' ORDER BY l.sort_order,l.created_at DESC`
   ]);
-  const defaultMedia=Object.fromEntries(media.filter((m:any)=>m.metadata?.slot_key).map((m:any)=>[m.metadata.slot_key,m.blob_url]));
+  const defaultMedia=Object.fromEntries(media.filter((m:any)=>m.metadata?.slot_key && m.status==="published").map((m:any)=>[m.metadata.slot_key,m.blob_url]));
   return NextResponse.json({products,collections,looks,defaultMedia},{headers:{"Cache-Control":"no-store"}});
  }catch{return NextResponse.json({products:[],collections:[],looks:[],database:"unavailable"},{status:200,headers:{"Cache-Control":"no-store"}});}
 }
