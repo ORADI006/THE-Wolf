@@ -2,19 +2,19 @@ import { NextResponse } from "next/server";
 import { del, put } from "@vercel/blob";
 import { getDb } from "../../../../lib/db";
 import { getCurrentAdmin, validSameOrigin, writeAudit } from "../../../../lib/admin-auth";
+import { ensureDefaultMediaSlots } from "../../../../lib/default-media";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const imageTypes=["image/jpeg","image/png","image/webp","image/avif"];
 const videoTypes=["video/mp4","video/webm","video/quicktime"];
-async function allowed() { const admin=await getCurrentAdmin(); return admin&&(admin.role==="super_admin"||admin.permissions?.manage_media)?admin:null; }
+async function allowed(section?:string) { const admin=await getCurrentAdmin(); return admin&&(admin.role==="super_admin"||admin.permissions?.manage_media||(section==="outfit"&&(admin.permissions?.manage_products||admin.permissions?.manage_collections)))?admin:null; }
 export async function GET() {
  const admin=await getCurrentAdmin();if(!admin||!(admin.role==="super_admin"||admin.permissions?.manage_media||admin.permissions?.manage_products||admin.permissions?.manage_collections))return NextResponse.json({error:"Non autorisé ou permission insuffisante."},{status:403});
- try{const db=getDb();const media=await db`SELECT id,title,section,media_type,mime_type,blob_url,pathname,alt_text,status,file_size_bytes,created_at FROM media_assets ORDER BY created_at DESC`;return NextResponse.json({media},{headers:{"Cache-Control":"no-store"}});}
+ try{const db=getDb();const media=await ensureDefaultMediaSlots(db);return NextResponse.json({media},{headers:{"Cache-Control":"no-store"}});}
  catch{return NextResponse.json({error:"Chargement des médias impossible."},{status:503});}
 }
 export async function POST(request:Request) {
  if(!validSameOrigin(request))return NextResponse.json({error:"Origine non autorisée."},{status:403});
- const admin=await allowed();if(!admin)return NextResponse.json({error:"Non autorisé ou permission insuffisante."},{status:403});
  if(!process.env.BLOB_READ_WRITE_TOKEN)return NextResponse.json({error:"Le stockage Vercel Blob n’est pas encore configuré."},{status:503});
  let uploadedUrl:string|undefined;
  try{
@@ -26,6 +26,7 @@ export async function POST(request:Request) {
   if(!validTypes.includes(file.type)||file.size>limit*1024*1024)return NextResponse.json({error:"Format non accepté ou fichier trop volumineux."},{status:400});
   const section=String(form.get("section")||"other");
   if(!["hero","collection","outfit","journal","product","other"].includes(section))return NextResponse.json({error:"Section invalide."},{status:400});
+  const admin=await allowed(section);if(!admin)return NextResponse.json({error:"Non autorisé ou permission insuffisante."},{status:403});
   const title=String(form.get("title")||file.name).slice(0,180);
   const replaceId=String(form.get("replace_id")||"");
   const altText=String(form.get("alt_text")||"").slice(0,500);
@@ -34,8 +35,9 @@ export async function POST(request:Request) {
   uploadedUrl=blob.url;
   const db=getDb();
   if(replaceId){
-   const previous=await db`SELECT id,blob_url FROM media_assets WHERE id=${replaceId} LIMIT 1`;
+   const previous=await db`SELECT id,blob_url,metadata,media_type FROM media_assets WHERE id=${replaceId} LIMIT 1`;
    if(!previous.length){await del(blob.url);return NextResponse.json({error:"Média à remplacer introuvable."},{status:404});}
+   if(previous[0].metadata?.slot_key && previous[0].media_type!==mediaType){await del(blob.url);return NextResponse.json({error:"Le type du média associé à cette section ne peut pas être changé."},{status:400});}
    const rows=await db`UPDATE media_assets SET title=${title},section=${section},media_type=${mediaType},mime_type=${file.type},blob_url=${blob.url},pathname=${blob.pathname},alt_text=${altText},status=${["draft","published","archived"].includes(status)?status:"draft"},file_size_bytes=${file.size},uploaded_by=${admin.id} WHERE id=${replaceId} RETURNING *`;
    try{await del(previous[0].blob_url);}catch{}
    await writeAudit(admin.id,"media_replaced","media_asset",replaceId,{title,mediaType,section});
@@ -58,6 +60,6 @@ export async function PATCH(request:Request) {
 export async function DELETE(request:Request) {
  if(!validSameOrigin(request))return NextResponse.json({error:"Origine non autorisée."},{status:403});
  const admin=await allowed();if(!admin)return NextResponse.json({error:"Non autorisé ou permission insuffisante."},{status:403});
- try{const body=await request.json();const id=String(body.id||"");const db=getDb();const rows=await db`SELECT id,blob_url,title FROM media_assets WHERE id=${id} LIMIT 1`;if(!rows.length)return NextResponse.json({error:"Média introuvable."},{status:404});if(!process.env.BLOB_READ_WRITE_TOKEN)return NextResponse.json({error:"Le stockage Vercel Blob n’est pas configuré."},{status:503});await del(rows[0].blob_url);await db`DELETE FROM media_assets WHERE id=${id}`;await writeAudit(admin.id,"media_deleted","media_asset",id,{title:rows[0].title});return NextResponse.json({ok:true});}
+ try{const body=await request.json();const id=String(body.id||"");const db=getDb();const rows=await db`SELECT id,blob_url,title,metadata FROM media_assets WHERE id=${id} LIMIT 1`;if(!rows.length)return NextResponse.json({error:"Média introuvable."},{status:404});if(rows[0].metadata?.slot_key)return NextResponse.json({error:"Ce média est utilisé par une section du site. Remplace-le au lieu de le supprimer."},{status:409});if(!process.env.BLOB_READ_WRITE_TOKEN)return NextResponse.json({error:"Le stockage Vercel Blob n’est pas configuré."},{status:503});await del(rows[0].blob_url);await db`DELETE FROM media_assets WHERE id=${id}`;await writeAudit(admin.id,"media_deleted","media_asset",id,{title:rows[0].title});return NextResponse.json({ok:true});}
  catch{return NextResponse.json({error:"Suppression impossible."},{status:400});}
 }
