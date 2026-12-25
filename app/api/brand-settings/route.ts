@@ -23,11 +23,11 @@ export async function GET() {
   try {
     const db = await ensureSettingsTable();
     const defaults = await ensureDefaultMediaSlots(db);
-    const defaultHero = defaults.find((item: any) => item.metadata?.slot_key === "homepage-hero");
+    const defaultHero = defaults.find((item: any) => item.metadata?.slot_key === "homepage-hero" && item.status === "published");
     const rows = await db`
       SELECT s.value, m.blob_url AS hero_image
       FROM site_settings s
-      LEFT JOIN media_assets m ON m.id::text = s.value->>'hero_media_id'
+      LEFT JOIN media_assets m ON m.id::text = s.value->>'hero_media_id' AND m.status = 'published'
       WHERE s.key = 'brand'
       LIMIT 1
     `;
