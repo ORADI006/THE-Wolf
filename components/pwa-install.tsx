@@ -13,10 +13,11 @@ export default function PwaInstall() {
   const [ios, setIos] = useState(false);
 
   useEffect(() => {
+    if (!window.location.pathname.startsWith("/admin")) return;
     if (window.matchMedia("(display-mode: standalone)").matches || (window.navigator as Navigator & { standalone?: boolean }).standalone) return;
     const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
     setIos(isIos);
-    const dismissed = window.localStorage.getItem("the-wolf-install-dismissed");
+    const dismissed = window.localStorage.getItem("the-wolf-admin-install-dismissed");
     if (dismissed) return;
 
     const timer = window.setTimeout(() => setVisible(true), 2200);
@@ -65,15 +66,15 @@ export default function PwaInstall() {
 
   const dismiss = () => {
     setVisible(false);
-    window.localStorage.setItem("the-wolf-install-dismissed", "1");
+    window.localStorage.setItem("the-wolf-admin-install-dismissed", "1");
   };
 
   return (
-    <aside role="dialog" aria-label="Installer THE WOLF" className="fixed bottom-4 left-4 right-4 z-[100] mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-white/15 bg-[#111]/95 p-4 text-white shadow-2xl backdrop-blur-xl">
+    <aside role="dialog" aria-label="Installer THE WOLF Admin" className="fixed bottom-4 left-4 right-4 z-[100] mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-white/15 bg-[#111]/95 p-4 text-white shadow-2xl backdrop-blur-xl">
       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white text-lg font-black text-black">W</div>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold">THE WOLF sur votre téléphone</p>
-        <p className="mt-0.5 text-xs text-white/65">{ios ? "Touchez Partager puis « Sur l’écran d’accueil »." : "Installez l’application pour y accéder rapidement."}</p>
+        <p className="text-sm font-semibold">THE WOLF Admin sur votre téléphone</p>
+        <p className="mt-0.5 text-xs text-white/65">{ios ? "Touchez Partager puis « Sur l’écran d’accueil »." : "Installez votre espace d’administration sécurisé."}</p>
       </div>
       {installEvent && !ios ? <button onClick={install} className="rounded-full bg-white px-3 py-2 text-xs font-bold text-black">Installer</button> : null}
       <button onClick={dismiss} aria-label="Fermer" className="px-1 text-xl leading-none text-white/60">×</button>
