@@ -1,5 +1,5 @@
-const CACHE_NAME = "the-wolf-shell-v1";
-const APP_SHELL = ["/"];
+const CACHE_NAME = "the-wolf-admin-shell-v2";
+const APP_SHELL = ["/admin"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
@@ -21,7 +21,7 @@ self.addEventListener("fetch", (event) => {
   // Always request fresh pages so the installed app does not stay on stale UI.
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).catch(async () => {
-      const cached = await caches.match("/");
+      const cached = await caches.match("/admin");
       return cached || Response.error();
     }));
     return;
