@@ -1,5 +1,3 @@
-import type { NeonQueryFunction } from "@neondatabase/serverless";
-
 export const DEFAULT_MEDIA_SLOTS = [
   { key:"homepage-hero", title:"Accueil — Portrait principal", section:"hero", media_type:"image", mime_type:"image/jpeg", url:"/media/WhatsApp%20Image%202026-12-10%20at%2012.27.21.jpeg", alt:"Portrait principal THE WOLF" },
   { key:"product-oversized-tee", title:"Produit — Oversized Tee", section:"product", media_type:"image", mime_type:"image/jpeg", url:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=85", alt:"Oversized Tee" },
