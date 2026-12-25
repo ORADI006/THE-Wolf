@@ -35,8 +35,9 @@ export async function POST(request:Request) {
   uploadedUrl=blob.url;
   const db=getDb();
   if(replaceId){
-   const previous=await db`SELECT id,blob_url FROM media_assets WHERE id=${replaceId} LIMIT 1`;
+   const previous=await db`SELECT id,blob_url,metadata,media_type FROM media_assets WHERE id=${replaceId} LIMIT 1`;
    if(!previous.length){await del(blob.url);return NextResponse.json({error:"Média à remplacer introuvable."},{status:404});}
+   if(previous[0].metadata?.slot_key && previous[0].media_type!==mediaType){await del(blob.url);return NextResponse.json({error:"Le type du média associé à cette section ne peut pas être changé."},{status:400});}
    const rows=await db`UPDATE media_assets SET title=${title},section=${section},media_type=${mediaType},mime_type=${file.type},blob_url=${blob.url},pathname=${blob.pathname},alt_text=${altText},status=${["draft","published","archived"].includes(status)?status:"draft"},file_size_bytes=${file.size},uploaded_by=${admin.id} WHERE id=${replaceId} RETURNING *`;
    try{await del(previous[0].blob_url);}catch{}
    await writeAudit(admin.id,"media_replaced","media_asset",replaceId,{title,mediaType,section});
@@ -59,6 +60,6 @@ export async function PATCH(request:Request) {
 export async function DELETE(request:Request) {
  if(!validSameOrigin(request))return NextResponse.json({error:"Origine non autorisée."},{status:403});
  const admin=await allowed();if(!admin)return NextResponse.json({error:"Non autorisé ou permission insuffisante."},{status:403});
- try{const body=await request.json();const id=String(body.id||"");const db=getDb();const rows=await db`SELECT id,blob_url,title FROM media_assets WHERE id=${id} LIMIT 1`;if(!rows.length)return NextResponse.json({error:"Média introuvable."},{status:404});if(!process.env.BLOB_READ_WRITE_TOKEN)return NextResponse.json({error:"Le stockage Vercel Blob n’est pas configuré."},{status:503});await del(rows[0].blob_url);await db`DELETE FROM media_assets WHERE id=${id}`;await writeAudit(admin.id,"media_deleted","media_asset",id,{title:rows[0].title});return NextResponse.json({ok:true});}
+ try{const body=await request.json();const id=String(body.id||"");const db=getDb();const rows=await db`SELECT id,blob_url,title,metadata FROM media_assets WHERE id=${id} LIMIT 1`;if(!rows.length)return NextResponse.json({error:"Média introuvable."},{status:404});if(rows[0].metadata?.slot_key)return NextResponse.json({error:"Ce média est utilisé par une section du site. Remplace-le au lieu de le supprimer."},{status:409});if(!process.env.BLOB_READ_WRITE_TOKEN)return NextResponse.json({error:"Le stockage Vercel Blob n’est pas configuré."},{status:503});await del(rows[0].blob_url);await db`DELETE FROM media_assets WHERE id=${id}`;await writeAudit(admin.id,"media_deleted","media_asset",id,{title:rows[0].title});return NextResponse.json({ok:true});}
  catch{return NextResponse.json({error:"Suppression impossible."},{status:400});}
 }
