@@ -244,7 +244,43 @@ export default function AdminShell({ children, active, title, email, role }: {
         .wolf-control-shell .wolf-shell-actions button:hover{border-color:var(--shell-primary)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--shell-primary) 16%,transparent)}
         .wolf-control-shell .wolf-shell-nav a:focus-visible,.wolf-control-shell button:focus-visible{outline:2px solid var(--shell-primary);outline-offset:3px}
 
-      `}</style>
+        @media(max-width:900px){
+          .wolf-control-shell{display:flex!important;flex-direction:column!important;align-items:stretch!important;padding:10px!important;gap:10px!important}
+          .wolf-control-sidebar{width:100%;position:relative;top:auto;height:auto;min-height:0;padding:12px;border-radius:18px}
+          .wolf-shell-brand{padding:3px 6px 10px;font-size:13px}
+          .wolf-shell-caption{padding:12px 7px 7px}
+          .wolf-shell-nav{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:0 0 5px}
+          .wolf-shell-nav a{flex:0 0 auto;white-space:nowrap;padding:10px 11px;font-size:11px}
+          .wolf-shell-main{width:100%;padding:0 3px 18px}
+          .wolf-shell-top{min-height:58px;margin-bottom:18px;gap:8px}
+          .wolf-shell-actions{flex-wrap:wrap;justify-content:flex-end}
+          .wolf-shell-actions a,.wolf-shell-actions button{padding:8px 10px;font-size:10px}
+          .wolf-shell-main>main>section{margin-top:18px!important}
+          .wolf-shell-main>main h1{font-size:clamp(28px,6vw,42px)!important;line-height:1.08}
+          .wolf-shell-main>main input,.wolf-shell-main>main select,.wolf-shell-main>main textarea{max-width:100%;min-width:0}
+          .wolf-shell-main>main button{max-width:100%;white-space:normal}
+          .wolf-shell-main>main table{display:block;max-width:100%;overflow-x:auto}
+        }
+        @media(max-width:600px){
+          .wolf-control-shell{padding:7px!important}
+          .wolf-control-sidebar{padding:10px;border-radius:15px}
+          .wolf-shell-brand{gap:8px;padding-bottom:9px}
+          .wolf-shell-mark{width:36px;height:36px;border-radius:11px}
+          .wolf-shell-nav a{padding:9px 10px;font-size:10px}
+          .wolf-shell-top{align-items:flex-start;flex-direction:column;justify-content:center;padding:10px 0;min-height:0}
+          .wolf-shell-actions{width:100%;justify-content:flex-start}
+          .wolf-shell-main{padding:0 2px 14px}
+          .wolf-shell-main>main>section{margin-top:14px!important}
+          .wolf-shell-main>main article{min-width:0}
+          .wolf-shell-main>main form{min-width:0}
+        }
+        @media(max-width:380px){
+          .wolf-shell-actions a,.wolf-shell-actions button{font-size:9px;padding:7px 8px}
+          .wolf-shell-nav a{padding:8px;font-size:9px}
+        }
+
+      `}
+</style>
       <aside className="wolf-control-sidebar">
         <Link href="/" className="wolf-shell-brand"><span className="wolf-shell-mark"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M7 7 15 12 20 9 25 12 33 7 30 21 26 30 20 35 14 30 10 21 7 7Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="m13 17 5 3-2 4m11-7-5 3 2 4M17 29l3-2 3 2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg></span><span>THE WOLF<small>CONTROL CENTER</small></span></Link>
         <div className="wolf-shell-caption">ESPACE DE GESTION</div>

@@ -18,6 +18,7 @@ const buttonStyle: React.CSSProperties = { padding: "13px 18px", borderRadius: 9
 
 export default function AdminPage() {
   const [configured, setConfigured] = useState(true);
+  const [authChecked, setAuthChecked] = useState(false);
   const [initialized, setInitialized] = useState(true);
   const [admin, setAdmin] = useState<AdminRecord | null>(null);
   const [admins, setAdmins] = useState<AdminRecord[]>([]);
@@ -33,12 +34,13 @@ export default function AdminPage() {
 
   async function refresh() {
     const [statusResponse, meResponse] = await Promise.all([fetch("/api/admin/status", { cache: "no-store" }), fetch("/api/admin/me", { cache: "no-store" })]);
-    if (!statusResponse.ok) { setConfigured(false); return; }
+    if (!statusResponse.ok) { setConfigured(false); setAuthChecked(true); return; }
     const status = await statusResponse.json();
     setConfigured(true);
     setInitialized(Boolean(status.initialized));
     const me = await meResponse.json();
     setAdmin(me.admin || null);
+    setAuthChecked(true);
     if (me.admin) {
       const list = await fetch("/api/admin/invites", { cache: "no-store" });
       if (list.ok) setAdmins((await list.json()).admins || []);
@@ -51,7 +53,7 @@ export default function AdminPage() {
   async function submit(path: string, payload: Record<string, unknown>, headers: Record<string, string> = {}) {
     setBusy(true); setMessage("");
     try {
-      const response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(payload) });
+      const response = await fetch(path, { method: "POST", credentials: "same-origin", cache: "no-store", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(payload) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Une erreur est survenue.");
       return data;
@@ -99,7 +101,13 @@ export default function AdminPage() {
       </header>
       )}
 
-      {!configured ? (
+      {!authChecked ? (
+        <section aria-live="polite" style={{ maxWidth: 520, margin: "18vh auto", padding: 30, textAlign: "center", color: "#aaa" }}>
+          <p style={{ letterSpacing: 3, fontSize: 11 }}>THE WOLF / CONTROL ROOM</p>
+          <h1 style={{ color: "#f4f1eb", fontSize: 26 }}>Vérification de la session…</h1>
+          <p>Nous vérifions ton accès administrateur. Tu n’as pas besoin de te reconnecter.</p>
+        </section>
+      ) : !configured ? (
         <section style={{ maxWidth: 650, margin: "12vh auto", padding: 30, border: "1px solid #343434", borderRadius: 22, background: "#111" }}>
           <p style={{ color: "#c5a879", letterSpacing: 3, fontSize: 11 }}>CONFIGURATION REQUISE</p><h1 style={{ fontSize: 34 }}>Connexion à Neon</h1>
           <p style={{ color: "#aaa", lineHeight: 1.7 }}>Le serveur ne peut pas encore interroger la base de données. Configure DATABASE_URL dans l’environnement Preview de Vercel, puis redéploie cette branche. Ne colle jamais cette chaîne dans le chat.</p>

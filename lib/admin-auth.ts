@@ -6,7 +6,9 @@ import { getDb } from "./db";
 
 const scrypt = promisify(scryptCallback);
 const COOKIE_NAME = "wolf_admin_session";
-const SESSION_SECONDS = 60 * 60 * 8;
+// Keep the administrator signed in across normal navigation and browser restarts.
+// The session expires after 30 days; the user can still sign out manually.
+const SESSION_SECONDS = 60 * 60 * 24 * 30;
 
 export type Admin = { id: string; email: string; role: "super_admin" | "admin"; status: string; permissions: Record<string, boolean> };
 
@@ -41,12 +43,12 @@ export function createSessionToken(adminId: string) {
 
 export async function setAdminSession(adminId: string) {
   const jar = await cookies();
-  jar.set(COOKIE_NAME, createSessionToken(adminId), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/", maxAge: SESSION_SECONDS });
+  jar.set(COOKIE_NAME, createSessionToken(adminId), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: SESSION_SECONDS });
 }
 
 export async function clearAdminSession() {
   const jar = await cookies();
-  jar.set(COOKIE_NAME, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/", maxAge: 0 });
+  jar.set(COOKIE_NAME, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 0 });
 }
 
 export async function getCurrentAdmin(): Promise<Admin | null> {

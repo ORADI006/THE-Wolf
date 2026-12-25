@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb } from "../../../lib/db";
 import { getCurrentAdmin, validSameOrigin, writeAudit } from "../../../lib/admin-auth";
+import { ensureDefaultMediaSlots } from "../../../lib/default-media";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,15 +22,17 @@ async function ensureSettingsTable() {
 export async function GET() {
   try {
     const db = await ensureSettingsTable();
+    const defaults = await ensureDefaultMediaSlots(db);
+    const defaultHero = defaults.find((item: any) => item.metadata?.slot_key === "homepage-hero" && item.status === "published");
     const rows = await db`
       SELECT s.value, m.blob_url AS hero_image
       FROM site_settings s
-      LEFT JOIN media_assets m ON m.id::text = s.value->>'hero_media_id'
+      LEFT JOIN media_assets m ON m.id::text = s.value->>'hero_media_id' AND m.status = 'published'
       WHERE s.key = 'brand'
       LIMIT 1
     `;
     return NextResponse.json({
-      heroImage: rows[0]?.hero_image || null,
+      heroImage: rows[0]?.hero_image || defaultHero?.blob_url || null,
       palette: rows[0]?.value?.palette || null
     }, { headers: { "Cache-Control": "no-store" } });
   } catch {
