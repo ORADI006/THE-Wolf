@@ -13,7 +13,6 @@ export default function PwaInstall() {
   const [ios, setIos] = useState(false);
 
   useEffect(() => {
-    const standalone = window.matchMedia("(display-mode: standalone)").matches || (window.navigator as Navigator & { standalone?: boolean }).standalone;
     // The installed app starts at /admin via its manifest. Do not force every
     // standalone navigation back to /admin: the public storefront lives at /.
     if (!window.location.pathname.startsWith("/admin")) return;
