@@ -13,6 +13,12 @@ export default function PwaInstall() {
   const [ios, setIos] = useState(false);
 
   useEffect(() => {
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || (window.navigator as Navigator & { standalone?: boolean }).standalone;
+    // Older installed shortcuts may still launch at /. Keep the installed app in the admin area.
+    if (standalone && !window.location.pathname.startsWith("/admin")) {
+      window.location.replace("/admin");
+      return;
+    }
     if (!window.location.pathname.startsWith("/admin")) return;
     if (window.matchMedia("(display-mode: standalone)").matches || (window.navigator as Navigator & { standalone?: boolean }).standalone) return;
     const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
