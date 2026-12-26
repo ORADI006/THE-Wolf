@@ -2,13 +2,13 @@ import "./globals.css";
 import PwaInstall from "../components/pwa-install";
 
 export const metadata = {
-  title: "THE WOLF — Wear Your Instinct",
-  description: "Fashion, identité et style. Découvrez THE WOLF.",
-  applicationName: "THE WOLF",
+  title: "THE WOLF Admin — Control Room",
+  description: "Application mobile sécurisée pour administrer THE WOLF.",
+  applicationName: "THE WOLF Admin",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "THE WOLF",
+    title: "THE WOLF Admin",
     statusBarStyle: "black-translucent",
   },
   icons: {

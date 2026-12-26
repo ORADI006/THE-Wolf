@@ -1,7 +1,7 @@
 {
   "id": "/admin",
-  "name": "THE WOLF — Wear Your Instinct",
-  "short_name": "THE WOLF",
+  "name": "THE WOLF Admin — Control Room",
+  "short_name": "WOLF Admin",
   "description": "Application mobile sécurisée pour administrer THE WOLF.",
   "lang": "fr",
   "start_url": "/admin",
